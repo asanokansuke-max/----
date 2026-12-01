@@ -67,7 +67,7 @@ if(EV.g1consult){const r0=EV.g1consult.r,f0=EV.g1consult.f;
 function freeRider(h,race,also){const used=new Set(also||[]);try{const all=[...Object.entries(S.month&&S.month.orders||{}),...Object.entries(S.month&&S.month.orders2||{}).map(([k,v])=>[k,{...v,type:'race'}])];
     all.forEach(([hid,o])=>{if(+hid!==h.id&&o&&o.type==='race'&&o.race&&race&&o.race.key===race.key&&o.j)used.add(o.j);});}catch(e){}
   const C=Object.keys(S.jockeys).filter(j=>!used.has(j)&&JK(j)&&!(JK(j).ban>S.t)&&!JK(j).retired&&!(typeof jockeyAway==='function'&&jockeyAway(j))&&!(j==='washio'&&S.part===2)&&!(j==='hinata'&&S.br&&S.br.hinataLeft)).sort((a,b)=>JK(b).sk-JK(a).sk);
-  for(const j of C){try{if(askJockey(j,h,race)[0])return j;}catch(e){}}
+  for(const j of C){try{if((typeof askViaTrainer==='function'?askViaTrainer:askJockey)(j,h,race)[0]){if(P(j))P(j).met=true;return j;}}catch(e){}}
   return C.slice().sort((a,b)=>JK(a).need-JK(b).need)[0]||'stable';}
 /* the trainer's letter for a big race offers real riders, never the stable lad while someone is free */
 if(EV.g1consult){const r1=EV.g1consult.r,f1=EV.g1consult.f;

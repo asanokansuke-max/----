@@ -14,7 +14,7 @@ applyRace=(o=>function(RC){const L=(RC&&RC.order||[]).filter(f=>f.mine&&f.h);con
 function swapCand(h,race){const old=JK(h.mainJ);const rs=racesFor(h);const rc=rs.find(x=>race&&x.surf===race.surf&&Math.abs(x.dist-race.dist)<=400)||rs[0]||race;
   const C=Object.keys(S.jockeys).filter(j=>j!==h.mainJ&&j!=='stable'&&JK(j)&&!(JK(j).ban>S.t)&&!JK(j).retired&&!(typeof jockeyAway==='function'&&jockeyAway(j))&&!(j==='washio'&&S.part===2)&&!(j==='hinata'&&S.br&&S.br.hinataLeft))
     .map(j=>({j,sc:JK(j).sk+(typeof jFit==='function'&&rc?jFit(j,h,rc).v*4:0)})).filter(x=>!old||x.sc>old.sk+1).sort((a,b)=>b.sc-a.sc);
-  for(const x of C){try{if(!rc||askJockey(x.j,h,rc)[0])return x.j;}catch(e){}}return null;}
+  for(const x of C){try{if(!rc||askViaTrainer(x.j,h,rc)[0])return x.j;}catch(e){}}return null;}
 const SWQ={_:{ask:'{h}、ここ{n}戦は{old}騎手で結果が出ていません。{old}騎手が悪いとは言いませんが、流れを変えるために、一度乗り替わりを考えませんか。{nj}騎手なら、この馬に合うと思います。',yes:'わかりました。{nj}騎手に話を通します',try:'では、次の1戦だけ{nj}騎手で試してみましょう',no:'わかりました。{old}騎手で、もう一度いきましょう'},
  togawa:{ask:'{h}は、ここ{n}戦、{old}で結果が出とらん。{old}が悪いとは言わん。だが流れを変えるなら、乗り替わりだ。{nj}なら合う。…どうする',yes:'わかった。{nj}に話を通す',try:'なら、次の一戦だけ{nj}で試す',no:'…そうか。{old}で、もう一回だ'},
  hayase:{ask:'{h}、ここ{n}戦、{old}さんで結果が出てないんです…。{old}さんが悪いわけじゃないんですけど、流れを変えるために、一度乗り替わりってどうでしょう？ {nj}さんなら、この子に合うと思うんです！',yes:'わかりました！ {nj}さんにお願いしてきます',try:'じゃあ、次の1戦だけ{nj}さんで試してみましょう！',no:'わかりました。{old}さんで、もう一回いきましょう！'},
@@ -42,3 +42,32 @@ EV.jTrial={r:d=>{const h=HZ(d.hid);if(!h||h.status!=='現役')return null;const 
   return{p:h.trainer,from:who(h.trainer),title:`${h.name}、試しの一戦は${d.pos}着`,body:`${JNAME(d.j)}で走った${h.name}は、${d.pos}着だった。${d.pos<=3?'乗り替わりで、流れが変わったようにも見える。':'乗り替わっても、結果は大きく変わらなかった。'}\n\nこのまま${JNAME(d.j)}に主戦を任せるか、${JNAME(d.back)}に戻すか。`,
     ch:[`${JNAME(d.j)}に主戦を任せる`,`${JNAME(d.back)}に戻す`]};},
   f:(d,i)=>{const h=HZ(d.hid);if(!h)return '';if(i===0){h.mainJ=d.j;trust(d.j,5);trust(d.back,-5);log(`${h.name}の主戦が${JNAME(d.j)}に`);return `${h.name}の主戦は、${JNAME(d.j)}になった。`;}trust(d.back,4);return `${h.name}の鞍上は、${JNAME(d.back)}に戻る。`;}};
+/* ---------- 勝っているからこそ、もっと上の騎手に: 重賞を勝つか G1 で3着以内に来たとき、主戦が一流未満なら、一流騎手への乗り替わりを勧める ----------
+   「乗り替わる」／「G1だけ任せる」（G1のときだけその騎手、ほかは主戦のまま）／「主戦を信じる」 */
+Object.assign(SWQ._,{up:'{h}、ここまで来ました。これから大きいところを狙うなら、鞍上も一段上を考えたい。{nj}騎手が乗ってくれるそうです。{old}騎手には、ここまでよく乗ってもらいましたが',upYes:'わかりました。{nj}騎手に正式にお願いします',upBig:'では、G1だけ{nj}騎手で。ふだんは{old}騎手に任せます',upNo:'わかりました。{old}騎手と一緒に、上を目指しましょう'});
+Object.assign(SWQ.togawa,{up:'{h}は、ここまで来た。これから大きいところを獲りに行くなら、鞍上も一段上だ。{nj}が乗ると言っとる。{old}はよう乗ってくれたが…どうする',upYes:'わかった。{nj}に頼む',upBig:'なら、G1だけ{nj}だ。ふだんは{old}でいい',upNo:'…そうか。{old}と一緒に上を獲る。それも筋だ'});
+Object.assign(SWQ.hayase,{up:'{h}、ついにここまで来ましたね！ これから大きいところを狙うなら、鞍上も一段上を考えたいんです。{nj}さんが乗ってくれるって！ {old}さんには、ここまで本当によく乗ってもらったんですけど…',upYes:'わかりました！ {nj}さんに正式にお願いします',upBig:'じゃあ、G1だけ{nj}さんで。ふだんは{old}さんにお願いします！',upNo:'わかりました。{old}さんと一緒に、てっぺん目指しましょう！'});
+Object.assign(SWQ.koyanagi,{up:'{h}、ここまで来てくれました。これから大きいところを狙うなら、鞍上も…一段上を考えたほうがいいかもしれません。{nj}さんが乗ってくれるそうです。{old}さんには申し訳ないんですが',upYes:'わかりました。{nj}さんにお願いします',upBig:'では、G1だけ{nj}さんで…。ふだんは{old}さんに',upNo:'わかりました。{old}さんと一緒に、上を目指します'});
+Object.assign(SWQ.washio_t,{up:'{h}は上に行ける。なら鞍上も上だ。{nj}が乗る',upYes:'{nj}に頼む',upBig:'G1だけ{nj}だ',upNo:'…{old}でいくのか。好きにしろ'});
+Object.assign(SWQ.shibahara,{up:'{h}、ここまで来たな。大きいところを獲りに行くなら、鞍上も一段上を考えたい。{nj}が乗ってくれるそうだ。{old}はよく乗ってくれたがな',upYes:'よし、{nj}に頼もう',upBig:'じゃあG1だけ{nj}でいこう。ふだんは{old}だ',upNo:'わかった。{old}と一緒に上を目指そう'});
+Object.assign(SWQ.kitami,{up:'{h}はG1を狙える段階に来ました。鞍上の格上げを提案します。{nj}騎手の了承は取れています',upYes:'承知しました。{nj}騎手に依頼します',upBig:'では、G1のみ{nj}騎手で。それ以外は{old}騎手で続けます',upNo:'承知しました。{old}騎手で上を目指します'});
+function upCand(h,race){const old=JK(h.mainJ);if(!old||old.sk>=84)return null;const C=Object.keys(S.jockeys).filter(j=>j!==h.mainJ&&j!=='stable'&&JK(j)&&JK(j).sk>=Math.max(86,old.sk+8)&&!(JK(j).ban>S.t)&&!JK(j).retired&&!(typeof jockeyAway==='function'&&jockeyAway(j))&&!(j==='washio'&&S.part===2)).sort((a,b)=>JK(b).sk-JK(a).sk);
+  for(const j of C){try{if(askViaTrainer(j,h,race)[0])return j;}catch(e){}}return null;}
+applyRace=(o=>function(RC){const L=(RC&&RC.order||[]).filter(f=>f.mine&&f.h);const r=o.apply(this,arguments);try{const race=RC.race;
+  L.forEach(f=>{const h=f.h;if(!h.mainJ||h.mainJ==='stable'||h.status!=='現役'||!h.trainer)return;const good=(race.g&&race.grade!=='G1'&&f.pos===1)||(race.grade==='G1'&&f.pos<=3);if(!good)return;
+    if(h.upAskFor===h.mainJ||(h.upAskT!=null&&S.t-h.upAskT<8))return;const nj=upCand(h,race);if(!nj)return;h.upAskT=S.t;h.upAskFor=h.mainJ;pushEv('jUp',{hid:h.id,old:h.mainJ,nj,race:race.name,pos:f.pos});});}catch(e){console.error('jup',e);}return r;})(applyRace);
+EV.jUp={r:d=>{const h=HZ(d.hid);if(!h||h.status!=='現役'||h.mainJ!==d.old)return null;const tn=P(h.trainer)?P(h.trainer).n.split(' ')[0]:'調教師';const v={h:h.name,old:jShortS(d.old),nj:jShortS(d.nj)};
+  return{p:h.trainer,from:who(h.trainer),title:`${h.name}の鞍上を、一段上に`,body:`${d.race}${d.pos===1?'を勝った':`で${d.pos}着に来た`}${h.name}。${tn}から相談があった。\n\n${tn}「${swq(h.trainer,'up',v)}」\n\n（${JNAME(d.nj)}：${typeof jTier==='function'?jTier(d.nj):''}・${JK(d.nj).tag||''}）`,
+    ch:[`${JNAME(d.nj)}に乗り替わる`,'G1だけ任せる',`${JNAME(d.old)}を信じる`]};},
+  f:(d,i)=>{const h=HZ(d.hid);if(!h)return '';const tn=P(h.trainer)?P(h.trainer).n.split(' ')[0]:'調教師';const v={h:h.name,old:jShortS(d.old),nj:jShortS(d.nj)};P(d.nj).met=true;
+    if(i===0){h.mainJ=d.nj;delete h.bigJ;trust(d.nj,6);trust(d.old,-6);log(`${h.name}の主戦が${JNAME(d.old)}から${JNAME(d.nj)}に`);
+      return `${tn}「${swq(h.trainer,'upYes',v)}」\n\n${JNAME(d.old)}からは「…悔しいですけど、仕方ないです。この馬が大きいところを獲るのを、応援してます」とメッセージが届いた。`;}
+    if(i===1){h.bigJ=d.nj;trust(d.nj,4);trust(d.old,-2);return `${tn}「${swq(h.trainer,'upBig',v)}」\n\nこれからは、G1のときだけ${JNAME(d.nj)}が乗る。`;}
+    trust(d.old,10);h.bond=Math.min(100,(h.bond||0)+4);trust(h.trainer,-1);return `${tn}「${swq(h.trainer,'upNo',v)}」\n\nそれを知った${JNAME(d.old)}は、しばらく言葉が出なかったという。「…この馬で、必ずG1を獲ります」`;}};
+/* G1 only: the big-race rider takes the G1 rides, the main rider the rest */
+buildField=(o=>function(race,ents){try{if(race&&race.grade==='G1')(ents||[]).forEach(e=>{const b=e.h&&e.h.bigJ;if(b&&e.j===e.h.mainJ&&JK(b)&&!(JK(b).ban>S.t)&&!(typeof jockeyAway==='function'&&jockeyAway(b))&&!(ents||[]).some(x=>x!==e&&x.j===b))e.j=b;});}catch(e){}return o.apply(this,arguments);})(buildField);
+hCard=(o=>function(h){let s=o.apply(this,arguments);try{if(h.bigJ&&h.status==='現役')s=s.replace('<div class="row" style="gap:6px;margin-top:4px">',`<div class="row" style="gap:6px;margin-top:4px"><span class="chip">G1は${esc(jShortS(h.bigJ))}</span>`);}catch(e){}return s;})(hCard);
+/* asking a jockey you haven't met yet, through the trainer: the usual yardstick (trust, standing, the horse), without the "not met" refusal;
+   if he says yes, you have met him */
+function askViaTrainer(j,h,race){const p=P(j);if(!p)return [false,''];const m=p.met;p.met=true;let r;try{r=askJockey(j,h,race);}finally{p.met=m;}return r;}
+ACT.askJ=(o=>function(d){const p=P(d.jid);if(!p||p.met||jockeysAvail().includes(d.jid))return o.apply(this,arguments);const m=p.met;p.met=true;let r;try{r=o.apply(this,arguments);}finally{const rg=UI.reg;p.met=(rg&&rg.j===d.jid)?true:m;}return r;})(ACT.askJ);
