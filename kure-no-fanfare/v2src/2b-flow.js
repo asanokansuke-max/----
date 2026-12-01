@@ -20,6 +20,8 @@ function flowApply(RC){const fr=RC.field,race=RC.race||{},D=race.dist||1600,n=fr
     if(fl.tempo==='消耗戦')a+=((stat(f,'sta')+stat(f,'guts'))/2-72)*.05;
     if(fl.makuri===f.no)a+=stat(f,'sta')>=75?1.6:-.4;
     if(fl.rail===f.no)a+=1;
+    /* the owner's own choices before the race (最終追い切り・前入り・コース取り): see 8zzi-choices */
+    if(typeof raceEdge==='function'){try{a+=raceEdge(f,race,fl);}catch(e){}}
     f.perf+=a;f.flowAdj=a;});
   RC.flow=fl;
   const ord=[...fr].sort((a,b)=>b.perf-a.perf);
