@@ -47,17 +47,17 @@ raceEdge=(o=>function(f,race,fl){let a=o.apply(this,arguments);try{if(f.mine&&f.
     if(fl.tempo==='消耗戦')a+=f.spurt==='早め'?.7:-.4;else if(fl.tempo==='瞬発力勝負')a+=f.spurt==='ため'?.8:-.5;
     else if(cc.long)a+=f.spurt==='ため'?.3:-.3;else if(cc.short)a+=f.spurt==='早め'?.3:-.3;}}catch(e){}return a;})(raceEdge);
 (function(){const st=document.createElement('style');st.textContent=`
-.plan{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel-2,#f6f4ee);display:grid;gap:6px;margin:2px 0 4px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel-2,#f6f4ee);color:var(--ink);display:grid;gap:6px;margin:2px 0 4px}
 .plan .pl-hd{font-weight:800;font-size:13px;letter-spacing:.08em}
 .plan .pl-row{display:grid;grid-template-columns:3.2em 1fr;gap:6px;align-items:start;font-size:12px}
 .plan .pl-k{color:var(--muted);padding-top:3px}
 .plan .pl-v{display:flex;flex-wrap:wrap;gap:4px}
-.plan .pl-h{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px;background:#fff;font-size:11.5px;font-variant-numeric:tabular-nums}
-.plan .pl-h b{font-weight:600}.plan .pl-h i{font-style:normal;font-size:10px;color:#b45309;margin-left:2px}
-.plan .pl-h.me{border-color:#2f8f5b;background:#e8f5ee}.plan .pl-h.rv{border-color:#b91c1c}.plan .pl-h.rv i{color:#b91c1c}
+.plan .pl-h{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px;background:var(--panel);color:var(--ink);font-size:11.5px;font-variant-numeric:tabular-nums}
+.plan .pl-h b{font-weight:600;color:var(--ink)}.plan .pl-h i{font-style:normal;font-size:10px;color:#d97706;margin-left:2px}
+.plan .pl-h.me{border-color:#2f8f5b;background:color-mix(in srgb,#2f8f5b 18%,var(--panel))}.plan .pl-h.rv{border-color:#b91c1c}.plan .pl-h.rv i{color:#b91c1c}
 .plan .pl-pace{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px}
 .plan .pl-bar{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,#60a5fa,#a3e635 50%,#f87171)}
-.plan .pl-bar i{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;background:#111;border-radius:2px}
+.plan .pl-bar i{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;background:var(--ink);border-radius:2px}
 .plan .pl-note{font-size:12px;color:var(--muted)}
 .plan .pl-adv{font-size:12.5px;border-left:3px solid #2f8f5b;padding-left:8px}.plan .pl-adv b{margin-right:4px}
 .rec{display:inline-block;margin-left:4px;font-size:9.5px;font-weight:700;color:#fff;background:#b45309;border-radius:4px;padding:0 4px;vertical-align:1px}

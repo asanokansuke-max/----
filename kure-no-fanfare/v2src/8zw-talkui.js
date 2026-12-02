@@ -11,9 +11,9 @@ closeModal=(o=>function(){try{const sh=document.getElementById('sheet');if(sh)sh
 openModal=(o=>function(){try{const sh=document.getElementById('sheet');if(sh)sh.classList.remove('talkui');}catch(e){}return o.apply(this,arguments);})(openModal);
 (function(){const st=document.createElement('style');st.textContent=`
 #sheet.talkui .choices{display:grid;gap:8px}
-#sheet.talkui .choices .btn{position:relative;border:1px solid color-mix(in srgb,var(--pc) 26%,transparent);background:color-mix(in srgb,var(--pc) 8%,#fffdf8);border-left:4px solid var(--pc);border-radius:12px;padding:12px 34px 12px 14px;font-weight:600;color:#23302a;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+#sheet.talkui .choices .btn{position:relative;border:1px solid color-mix(in srgb,var(--pc) 26%,transparent);background:color-mix(in srgb,var(--pc) 10%,var(--panel));border-left:4px solid var(--pc);border-radius:12px;padding:12px 34px 12px 14px;font-weight:600;color:var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.04)}
 #sheet.talkui .choices .btn::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-52%);font-size:20px;line-height:1;color:color-mix(in srgb,var(--pc) 70%,#333)}
-#sheet.talkui .choices .btn:active{transform:scale(.985);background:color-mix(in srgb,var(--pc) 16%,#fffdf8)}
+#sheet.talkui .choices .btn:active{transform:scale(.985);background:color-mix(in srgb,var(--pc) 20%,var(--panel))}
 #sheet.talkui .choices .btn.pri{background:var(--pc);border-color:var(--pc);color:#fff}
 #sheet.talkui .choices .btn.pri::after{color:rgba(255,255,255,.85)}
 #sheet.talkui .choices .btn:disabled{opacity:.45}
@@ -27,4 +27,4 @@ openModal=(o=>function(){try{const sh=document.getElementById('sheet');if(sh)sh.
 #sheet.talkui .talklog .line.me::before{content:none!important;display:none}
 /* gifts: tags */
 #sheet.talkui .touchbtns{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
-#sheet.talkui .touchbtns .btn{border:1px solid color-mix(in srgb,var(--pc) 30%,transparent)!important;background:color-mix(in srgb,var(--pc) 10%,#fffdf8)!important;border-radius:999px!important;padding:9px 6px!important;font-weight:600;text-align:center;min-height:0!important;color:#23302a}`;document.head.appendChild(st);})();
+#sheet.talkui .touchbtns .btn{border:1px solid color-mix(in srgb,var(--pc) 30%,transparent)!important;background:color-mix(in srgb,var(--pc) 12%,var(--panel))!important;border-radius:999px!important;padding:9px 6px!important;font-weight:600;text-align:center;min-height:0!important;color:var(--ink)}`;document.head.appendChild(st);})();
