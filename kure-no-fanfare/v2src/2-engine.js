@@ -381,7 +381,7 @@ function makeSale(kind){
 function lotAward(l,w,price){
   l.res={w,price};const h=l.h;
   if(w==='me'){S.money-=price;h.owner='me';h.id=S.nid++;h.name=makeName(S.kanmei);h.silks=S.silks;S.horses.push(h);log(`${S.sale.kind}で${ST(h.sire).n}産駒を${yen(price)}で落札（${h.name}）`);}
-  else if(w&&((w==='九条'&&h.pot>=80)||h.pot>=87)){const ro=OWN[w];h.owner=w;h.id=S.nid++;h.name=makeName(ro.pre);h.silks=ro.silks;h.cls=5;h.j=w==='九条'&&h.pot>=88?'washio':pick(['kido','rossi',null]);if(h.status==='1歳')h.status='育成';S.rivals.push(h);}
+  else if(w&&h.pot>=86){const ro=OWN[w];h.owner=w;h.id=S.nid++;h.name=makeName(ro.pre);h.silks=ro.silks;h.cls=5;h.j=w==='九条'&&h.pot>=90?'washio':pick(['kido','rossi',null]);if(h.status==='1歳')h.status='育成';S.rivals.push(h);}
 }
 function resolveLot(l,floor){
   floor=floor||l.start;const rs=l.rv.filter(r=>r.max>=floor).sort((a,b)=>b.max-a.max);
@@ -482,7 +482,7 @@ function newYear(){
     if(r.sex==='牡'&&r.g1>0)addStallion(r);}});
   S.rivals=S.rivals.filter(r=>r.status!=='引退');
   for(let i=0;i<3;i++){
-    const o=i===0?'九条':pick(Object.keys(OWN));let sire=null,fromSold=false;
+    const o=pick(['九条','九条',...Object.keys(OWN).filter(k=>k!=='九条')]);let sire=null,fromSold=false;
     const sold=S.stallions.find(s=>s.fromSold);
     if(o==='九条'&&sold&&R()<.6){sire=sold;fromSold=true;}
     const h=genHorse({by:y-2,tier:1,pot:83+R()*8,sire,owner:o,silks:OWN[o].silks});

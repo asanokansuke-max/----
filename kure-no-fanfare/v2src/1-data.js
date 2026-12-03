@@ -85,9 +85,13 @@ const TRAINERS0={
  washio:{sk:85,care:66,eye:'guts',policy:'spaced',fee:10,loc:'美浦',jk:'hinata',p2:true},
 };
 const OWN={
- '九条':{n:'九条グループ',pre:'クジョウ',aggr:1.35,int:.9,silks:{a:'#3a1f5c',b:'#e8e2d0',p:'縦縞'}},
+ '九条':{n:'九条グループ',pre:'クジョウ',aggr:1.12,int:.6,silks:{a:'#3a1f5c',b:'#e8e2d0',p:'縦縞'}},
  'アルカディア':{n:'アルカディア・レーシング',pre:'アーク',aggr:1.05,int:.7,silks:{a:'#f2f0e8',b:'#1d6f8a',p:'一本輪'}},
  '北辰':{n:'北辰ファーム',pre:'ホクシン',aggr:.9,int:.6,silks:{a:'#1d8a4a',b:'#f2f0e8',p:'山形'}},
+ '白嶺':{n:'白嶺ホールディングス',pre:'ハクレイ',aggr:1.08,int:.55,silks:{a:'#f2f0e8',b:'#3a6ea5',p:'襷'}},
+ '鶴見':{n:'鶴見興産',pre:'ツルミ',aggr:.95,int:.5,silks:{a:'#c8262e',b:'#f2c230',p:'一本輪'}},
+ 'ラグーン':{n:'ブルーラグーン・レーシング',pre:'ラグーン',aggr:1.0,int:.55,silks:{a:'#5cb8e6',b:'#1b1b1b',p:'縦縞'}},
+ '紅葉':{n:'紅葉ステーブル',pre:'モミジ',aggr:.92,int:.45,silks:{a:'#ee7f26',b:'#6b3fa0',p:'山形'}},
 };
 const SILK_COLORS={赤:'#c8262e',青:'#1f4ea3',黄:'#f2c230',緑:'#1d8a4a',紫:'#6b3fa0',白:'#f7f7f2',黒:'#1b1b1b',桃:'#e98aa8',水色:'#5cb8e6',橙:'#ee7f26',茶:'#7a4a2a',紺:'#1d2a5a'};
 const PATTERNS=['無地','縦縞','襷','一本輪','山形','水玉'];
