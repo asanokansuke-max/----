@@ -10686,184 +10686,83 @@ EV.goshugi={r:d=>{const h=HZ(d.hid),jn=JNAME(d.jid);return{p:'mikuni',from:'三�
     S.money-=amt;trust(d.jid,[0,4,8,12][i]);if(S.rep)S.rep.cost+=amt;log(`${jn}騎手へご祝儀 ${yen(amt)}`);
     return `${jn}騎手にご祝儀${yen(amt)}を包んだ。\n\n${jn}騎手は封筒を両手で受け取り、深く頭を下げた。`;}};
 /* =========================================================
-   上品で高級感のある見た目に（色や配置は変えずに、質感を足す）
-   ・金の細線（ヘアライン）と明朝の見出し、紙のような淡い地
-   ・ヘッダー: 深緑に金の細線、資金は増えたときに金色にきらりと光りながら数え上がる
-   ・月を進めるバー: ゆっくり光が流れる
-   ・お知らせ: 上に金の飾り罫、題は明朝
-   ・勝った瞬間: 金の箔押し風の文字、月桂樹の飾り、光が一度だけ走る
-   ・セリ: 目玉の馬は金の額縁、中原の見立ては朱の印風
-   ・大事なお知らせ（目標達成・完成・落札・ご祝儀など）のトーストは金のプレート
-   どれも var(--panel) などのテーマ色の上に重ねるので、ダークモードでもそのまま読める
+   落ち着いた上品さ（飾りは足さず、明朝の見出しと細い金の線だけ）
+   ・ヘッダーの下に細い金の線。資金は増えたときに数え上がる
+   ・見出しは明朝に短い金の線。カードは影を落とさず細い線で
+   ・勝ったとき: 写真の下に「〇〇　制覇」の帯（明朝・金の文字）
+   ・セリ: 目玉の馬は細い金の枠と小さな札
    ========================================================= */
 (function(){const st=document.createElement('style');st.textContent=`
-:root{--lx-gold:#a8813a;--lx-gold-2:#d9b96a;--lx-gold-3:#7a5a1e;--lx-hair:color-mix(in srgb,#a8813a 38%,transparent);--lx-sheen:rgba(255,248,225,.55);--lx-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 18px -10px rgba(40,30,10,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lx-gold:#d2ad5e;--lx-gold-2:#f0d692;--lx-gold-3:#9c7a35;--lx-hair:color-mix(in srgb,#d2ad5e 32%,transparent);--lx-sheen:rgba(255,236,180,.18);--lx-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 22px -12px rgba(0,0,0,.7)}}
-:root[data-theme="dark"]{--lx-gold:#d2ad5e;--lx-gold-2:#f0d692;--lx-gold-3:#9c7a35;--lx-hair:color-mix(in srgb,#d2ad5e 32%,transparent);--lx-sheen:rgba(255,236,180,.18);--lx-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 22px -12px rgba(0,0,0,.7)}
-@keyframes lxSweep{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(320%) skewX(-18deg)}}
-@keyframes lxGlow{0%,100%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}35%{filter:drop-shadow(0 0 8px rgba(255,220,140,.95)) brightness(1.15)}}
-@keyframes lxRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes lxPlate{0%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.97)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-/* header */
-.top{box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--lx-gold-2) 55%,transparent),0 6px 16px -10px rgba(0,0,0,.5)}
-.top::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--lx-gold-2) 20%,#fff3cf 50%,var(--lx-gold-2) 80%,transparent);opacity:.85;pointer-events:none}
+:root{--lx-gold:#a8813a;--lx-gold-2:#c9a65e;--lx-gold-3:#7a5a1e;--lx-hair:color-mix(in srgb,#a8813a 30%,transparent);--lx-shadow:0 1px 2px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lx-gold:#c9a65e;--lx-gold-2:#d9bd7e;--lx-gold-3:#8c6e33;--lx-hair:color-mix(in srgb,#c9a65e 26%,transparent);--lx-shadow:none}}
+:root[data-theme="dark"]{--lx-gold:#c9a65e;--lx-gold-2:#d9bd7e;--lx-gold-3:#8c6e33;--lx-hair:color-mix(in srgb,#c9a65e 26%,transparent);--lx-shadow:none}
+/* header: one thin gold line, the money in a plain warm colour */
+.top{box-shadow:inset 0 -1px 0 var(--lx-hair)}
 .top .hd-t b{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.02em}
-.top .hd-money small{letter-spacing:.24em;color:color-mix(in srgb,var(--lx-gold-2) 80%,#fff)}
-.top .hd-money b{background:linear-gradient(180deg,#fffaf0 0%,#f6e3ae 55%,#d9b25c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
-.top .hd-money b.lx-up{animation:lxGlow 1.4s ease-out}
-.top .countdown{border:1px solid color-mix(in srgb,var(--lx-gold-2) 45%,transparent)}
-/* section titles: mincho with a gold rule */
+.top .hd-money small{letter-spacing:.2em;opacity:.75}
+.top .hd-money b{color:#f3e2b6}
+/* section titles: mincho, a short thin rule */
 .sec>h2{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.04em;position:relative;padding-bottom:6px}
-.sec>h2::after{content:'';position:absolute;left:0;bottom:0;width:48px;height:2px;background:linear-gradient(90deg,var(--lx-gold),var(--lx-gold-2));border-radius:1px}
-.sec>h2::before{content:'';position:absolute;left:52px;bottom:0;width:4px;height:2px;background:var(--lx-gold-2);border-radius:1px;opacity:.7}
-/* panels and cards: hairline + soft depth */
-.panel,.goalcard,.tipcard,.mail,.steps{box-shadow:var(--lx-shadow)}
-.panel{border-color:color-mix(in srgb,var(--line) 70%,var(--lx-hair))}
-.goalcard{position:relative;border-color:var(--lx-hair);background:linear-gradient(180deg,color-mix(in srgb,var(--lx-gold-2) 7%,var(--panel)),var(--panel))}
+.sec>h2::after{content:'';position:absolute;left:0;bottom:0;width:28px;height:1px;background:var(--lx-gold)}
+/* panels: flat, hairline */
+.panel,.goalcard,.tipcard,.mail,.steps,.lot{box-shadow:var(--lx-shadow)}
 .goalcard h3{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.03em}
-.goalcard .g .pb i{background:linear-gradient(90deg,var(--lx-gold-3),var(--lx-gold-2),var(--lx-gold));position:relative;overflow:hidden}
-.goalcard .g.done .pb i{background:linear-gradient(90deg,var(--lx-gold-3),var(--lx-gold-2))}
+.goalcard .g .pb i,.goalcard .g.done .pb i{background:var(--lx-gold)}
 .goalcard .g.done .rw{color:var(--lx-gold);font-weight:700}
-.mail{border-color:color-mix(in srgb,var(--line) 70%,var(--lx-hair))}
-.steps li.now::before{background:linear-gradient(180deg,var(--lx-gold-2),var(--lx-gold));border-color:var(--lx-gold);color:#2a1d05}
-/* the advance bar: a slow light passes */
-.actbar{position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lx-gold-2) 45%,transparent),0 10px 24px -12px rgba(0,0,0,.55)}
-.actbar::after{content:'';position:absolute;top:0;bottom:0;left:0;width:28%;background:linear-gradient(90deg,transparent,rgba(255,246,214,.22),transparent);animation:lxSweep 5.5s ease-in-out 1.2s infinite;pointer-events:none}
+.steps li.now::before{background:var(--lx-gold);border-color:var(--lx-gold);color:#fff}
 .actbar .ab-txt b{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.04em}
-.actbar .ab-cal{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lx-gold) 50%,transparent)}
-.actbar .ab-go{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lx-gold-2) 55%,transparent)}
 .bnav4 .bn-i[aria-current="true"]{position:relative}
-.bnav4 .bn-i[aria-current="true"]::before{content:'';position:absolute;top:0;left:50%;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:linear-gradient(90deg,var(--lx-gold-3),var(--lx-gold-2),var(--lx-gold-3))}
-/* buttons */
-.btn.pri{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lx-gold-2) 40%,transparent),0 4px 12px -6px rgba(0,0,0,.45);letter-spacing:.04em}
-.btn.gold{background:linear-gradient(180deg,#e9cf88,#c49a45 55%,#a87c2c);color:#2a1d05;border:1px solid #8c6620;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px -6px rgba(0,0,0,.4);font-weight:700}
-/* the event sheet: a gold rule on top, mincho title */
-#sheet{position:relative}
-#sheet::before{content:'';position:absolute;left:18px;right:18px;top:7px;height:1px;background:linear-gradient(90deg,transparent,var(--lx-gold-2),transparent);opacity:.8;pointer-events:none}
+.bnav4 .bn-i[aria-current="true"]::before{content:'';position:absolute;top:0;left:50%;width:20px;height:2px;margin-left:-10px;background:var(--lx-gold)}
+.steps{padding:6px 4px}.steps li::before{width:15px;height:15px;font-size:10px}
+.actbar{background:var(--turf-2);box-shadow:none}.actbar.warn{background:var(--accent)}.actbar.race{background:#1a4fa0}
+.btn.gold{background:var(--lx-gold);color:#fff;border:1px solid var(--lx-gold-3);font-weight:700}
+/* the event sheet: mincho titles */
 #sheet h2,#sheet h3{font-family:'Shippori Mincho B1',var(--f-disp)}
-#sheet .choices .btn,#sheet .evc{transition:transform .12s}
-#sheet>*{animation:lxRise .32s ease-out both}
-#sheet>*:nth-child(2){animation-delay:.04s}#sheet>*:nth-child(3){animation-delay:.08s}#sheet>*:nth-child(4){animation-delay:.12s}
-/* winning: gold foil */
-.result-banner.win{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--lx-gold-2) 26%,var(--panel)),var(--panel) 70%);border:1px solid var(--lx-hair);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--lx-hair)}
-.result-banner.win .big{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.06em;background:linear-gradient(180deg,var(--lx-gold-2) 0%,var(--lx-gold) 45%,var(--lx-gold-3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--panel) 60%,transparent))}
-.result-banner.win .big::before,.result-banner.win .big::after{content:'❦';display:inline-block;-webkit-text-fill-color:var(--lx-gold);color:var(--lx-gold);font-size:.62em;vertical-align:.22em;margin:0 .35em;opacity:.85}
-.result-banner.win .big::before{transform:scaleX(-1)}
-.result-banner.win::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,var(--lx-sheen),transparent);animation:lxSweep 1.6s ease-out .35s 1 both;pointer-events:none}
-#sheet .chip.good{border-color:var(--lx-hair)}
-/* the sale */
-.lot{box-shadow:var(--lx-shadow)}
+/* winning: the big word in mincho, gold, nothing else */
+.result-banner.win .big{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.06em;color:var(--lx-gold)}
+/* the sale: a star lot gets a thin gold frame and a small tag */
 .lot .no{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;color:var(--lx-gold)}
-.lot.lx-star{border:1px solid var(--lx-gold);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--lx-hair),0 10px 26px -14px color-mix(in srgb,var(--lx-gold) 80%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--lx-gold-2) 9%,var(--panel)),var(--panel) 40%)}
-.lot .lx-tama{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:3px;font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;font-size:12px;letter-spacing:.12em;color:#2a1d05;background:linear-gradient(180deg,#f0d692,#c99b45);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-/* toasts: the important ones become a gold plate */
-.toast.lx-plate{background:linear-gradient(180deg,#2b2416,#1b170e);color:#f6e3ae;border:1px solid #a8813a;box-shadow:inset 0 0 0 1px rgba(255,236,180,.12),0 12px 30px -10px rgba(0,0,0,.6);font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;letter-spacing:.04em;animation:lxPlate .35s ease-out both}
-.toast.lx-plate::before{content:'◆ ';color:#d9b96a;font-size:.8em}
-@media (prefers-reduced-motion:reduce){.actbar::after,.result-banner.win::after{animation:none;display:none}#sheet>*{animation:none}}`;document.head.appendChild(st);})();
+.lot.lx-star{border:1px solid var(--lx-gold)}
+.lot .lx-tama{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--lx-gold);border-radius:3px;font-weight:700;font-size:11px;letter-spacing:.1em;color:var(--lx-gold)}`;document.head.appendChild(st);})();
 /* gold plate for the important toasts */
-toast=(o=>function(s){const r=o.apply(this,arguments);try{const el=document.getElementById('toast');if(el)el.classList.toggle('lx-plate',/目標達成|完成|拡張|落札|ご祝儀|制覇|称号|殿堂|確立|専属|Lv\d/.test(String(s||'')));}catch(e){}return r;})(toast);
+
 /* star lots get a frame (the 目玉 chip from 8zzm becomes a gold tag) */
 vSale=(o=>function(){let html=o.apply(this,arguments);try{html=html.replace(/<span class="chip" style="background:#b45309;color:#fff;border-color:#b45309">目玉<\/span>/g,'<span class="lx-tama">目玉</span>');}catch(e){}return html;})(vSale);
 render=(o=>function(){const r=o.apply(this,arguments);try{document.querySelectorAll('.lot').forEach(l=>{if(l.querySelector('.lx-tama'))l.classList.add('lx-star');});
     /* the money in the header counts up and glows when it grows */
     const mb=document.querySelector('.top .hd-money b');if(mb&&S){const now=Math.round(S.money),prev=render.lxM;render.lxM=now;
-      if(prev!=null&&now>prev&&now-prev>=50&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){const t0=performance.now(),D=900;mb.classList.remove('lx-up');void mb.offsetWidth;mb.classList.add('lx-up');
+      if(prev!=null&&now>prev&&now-prev>=50&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){const t0=performance.now(),D=900;
         const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);const el=document.querySelector('.top .hd-money b');if(!el)return;el.textContent=yen(Math.round(prev+(now-prev)*e));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}}}catch(e){}return r;})(render);
 /* the result card when you win: a gold plaque under the goal photo, the big 1 in gold foil, a gold frame */
 showResult=(o=>function(){const RC=UI.race;const r=o.apply(this,arguments);try{const me=RC&&RC.order&&RC.order.find(f=>f.mine);const rc=document.querySelector('#sheet .rcard');
     if(me&&me.pos===1&&rc&&!rc.querySelector('.lx-crown')){const race=RC.race,g=race.grade||'';rc.classList.add('lx-win');
       const t=g==='G1'?`${esc(race.name)}　制覇`:/G2|G3/.test(g)?`${esc(race.name)}　優勝`:'勝利';
-      const pic=rc.querySelector('.pic');const html=`<div class="lx-crown ${g==='G1'?'g1':''}"><span class="lx-orn">❦</span><span class="lx-t">${t}</span><span class="lx-orn r">❦</span></div>`;
+      const pic=rc.querySelector('.pic');const html=`<div class="lx-crown ${g==='G1'?'g1':''}"><span class="lx-t">${t}</span></div>`;
       if(pic)pic.insertAdjacentHTML('afterend',html);else rc.insertAdjacentHTML('afterbegin',html);}}catch(e){console.error('lux win',e);}return r;})(showResult);
 (function(){const st=document.createElement('style');st.textContent=`
-.rcard.lx-win{position:relative;box-shadow:0 0 0 1px var(--lx-gold),0 0 0 4px color-mix(in srgb,var(--lx-gold) 18%,transparent),0 18px 40px -18px color-mix(in srgb,var(--lx-gold) 70%,transparent)}
-.rcard.lx-win::after{content:'';position:absolute;top:0;bottom:0;left:0;width:26%;background:linear-gradient(90deg,transparent,rgba(255,240,200,.28),transparent);animation:lxSweep 1.8s ease-out .5s 1 both;pointer-events:none;z-index:3}
-.lx-crown{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;background:linear-gradient(180deg,#2a2213,#17130b);border-top:1px solid #a8813a;border-bottom:1px solid #a8813a;box-shadow:inset 0 1px 0 rgba(255,236,180,.15),inset 0 -1px 0 rgba(255,236,180,.08)}
-.lx-crown .lx-t{font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:clamp(18px,5.6vw,26px);letter-spacing:.14em;background:linear-gradient(180deg,#fff6d6 0%,#f0d692 35%,#c99b45 70%,#8c6620 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6));white-space:nowrap}
-.lx-crown:not(.g1) .lx-t{font-size:clamp(15px,4.6vw,20px)}
-.lx-crown .lx-orn{color:#d9b96a;font-size:16px;opacity:.9}.lx-crown .lx-orn:first-child{transform:scaleX(-1)}
-.lx-crown::before,.lx-crown::after{content:'';flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,#d9b96a);order:-1}
-.lx-crown::after{order:9;background:linear-gradient(90deg,#d9b96a,transparent)}
-.rcard.lx-win .pl .big{background:linear-gradient(180deg,#fff7d6 0%,#f7dc84 38%,#e8b443 68%,#c08a26 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
-@media (prefers-reduced-motion:reduce){.rcard.lx-win::after{display:none}}`;document.head.appendChild(st);})();
+.rcard.lx-win{box-shadow:0 0 0 1px var(--lx-gold)}
+.lx-crown{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;background:#14110b;border-top:1px solid var(--lx-hair);border-bottom:1px solid var(--lx-hair)}
+.lx-crown .lx-t{font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:clamp(17px,5vw,23px);letter-spacing:.16em;color:#e6cf97;white-space:nowrap}
+.lx-crown:not(.g1) .lx-t{font-size:clamp(15px,4.4vw,19px)}
+.lx-crown::before,.lx-crown::after{content:'';flex:1;max-width:48px;height:1px;background:color-mix(in srgb,#e6cf97 50%,transparent)}
+.rcard.lx-win .pl .big{color:var(--lx-gold-2)}`;document.head.appendChild(st);})();
 /* =========================================================
-   ゲームらしい手ざわり（金と明朝の上品さはそのままに）
-   ・押したときに弾む（ボタン・指示・タブ・下のメニュー）
-   ・タブを切りかえると中身がすっと入ってくる。下のメニューのアイコンが跳ねる
-   ・ヘッダー: 馬主の格を金の紋章に。資金が増えると「+〇〇万円」が浮かぶ。格が上がるとプレートで知らせる
-   ・馬のカード: 勝負服の色の帯と、クラスのリボン（G1馬は金）。名前の横に状態の札
-   ・今月の指示: 選んだものが光るコマンド風
-   ・お知らせ: 名前の札、選択肢に「▶」、ウィンドウがぽんと開く
-   ・月を進める矢印がときどき前へ動く
+   手ざわり（控えめに）
+   ・押したときに少しだけ沈む
+   ・馬のカード: 名前の横に状態の札（休養中・放牧中・出走予定）
    ========================================================= */
 (function(){const st=document.createElement('style');st.textContent=`
-@keyframes gmIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@keyframes gmHop{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-5px) scale(1.12)}65%{transform:translateY(1px) scale(.97)}100%{transform:none}}
-@keyframes gmPop{0%{opacity:0;transform:scale(.94) translateY(10px)}60%{opacity:1;transform:scale(1.01)}100%{transform:none}}
-@keyframes gmFloat{0%{opacity:0;transform:translateX(8px) scale(.9)}15%{opacity:1;transform:translateX(0) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
-@keyframes gmNudge{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(4px)}90%{transform:translateX(-1px)}}
-@keyframes gmShine{0%{background-position:-120% 0}100%{background-position:220% 0}}
-@keyframes gmBadge{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
-/* press feel */
-.btn,.seg,.bn-i,.actbar,.mail,.portrait,.stab,.iconbtn,.phbtn{transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,background-color .2s}
-.btn:active,.seg:active,.mail:active,.portrait:active,.stab:active,.iconbtn:active,.phbtn:active{transform:scale(.94)}
-.bn-i:active{transform:scale(.9)}
-.actbar:active{transform:scale(.97)}
-main.gm-enter>*{animation:gmIn .34s cubic-bezier(.2,.8,.2,1) both}
-main.gm-enter>*:nth-child(2){animation-delay:.03s}main.gm-enter>*:nth-child(3){animation-delay:.06s}main.gm-enter>*:nth-child(4){animation-delay:.09s}main.gm-enter>*:nth-child(n+5){animation-delay:.12s}
-.bnav4 .bn-i.gm-hop svg{animation:gmHop .5s cubic-bezier(.3,1.4,.5,1)}
-.bnav4 .bn-i i.dotb,.phbtn .badge,.bn-i .badge{animation:gmBadge .4s cubic-bezier(.3,1.6,.5,1)}
-/* header: the owner's rank as a gold crest */
-.hd-fame.gm-crest{display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}.top .countdown{white-space:nowrap}
-.hd-fame.gm-crest .gm-cr{position:relative;display:inline-grid;place-items:center;width:30px;height:32px;font-family:'Shippori Mincho B1',serif;font-weight:800;font-size:14px;color:#2a1d05;
-  background:linear-gradient(180deg,#fff0c2,#e6c26c 45%,#b8862e);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-.hd-fame.gm-crest .gm-cr::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);background-size:250% 100%;animation:gmShine 4.5s ease-in-out 1s infinite;clip-path:inherit}
-.hd-fame.gm-crest small{opacity:.8;font-size:10.5px;letter-spacing:.14em}
-.gm-plus{position:fixed;z-index:40;pointer-events:none;font-family:var(--f-num);font-weight:700;font-size:15px;color:#ffe7a3;text-shadow:0 1px 0 #5a3d08,0 0 10px rgba(255,210,110,.8);animation:gmFloat 1.6s ease-out both;white-space:nowrap;font-size:13px}
-/* horse cards */
-article.panel.horse{position:relative;overflow:hidden;padding-left:18px}
-article.panel.horse::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--gm-s1,#1d2a5a) 0 50%,var(--gm-s2,#e8742c) 50% 100%);box-shadow:1px 0 0 rgba(0,0,0,.08)}
-.gm-rib{position:absolute;top:7px;right:-36px;transform:rotate(35deg);width:116px;text-align:center;padding:2px 0;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:#fff;background:linear-gradient(180deg,#3d6b52,#2a4d3a);box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;z-index:1}
-.gm-rib.op{background:linear-gradient(180deg,#3b5f9e,#25406f)}
-.gm-rib.gold{background:linear-gradient(180deg,#f3d98d,#c99b45 55%,#9c7128);color:#2a1d05;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-.gm-rib.new{background:linear-gradient(180deg,#8a8f88,#636a63)}
-article.panel.horse .hhead h3{padding-right:58px}
-.gm-st{display:inline-block;margin-left:6px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:700;vertical-align:3px;letter-spacing:.04em;font-family:var(--f-body)}
-.gm-st.rest{background:color-mix(in srgb,#3b82c4 18%,var(--panel));color:#2f6fae;border:1px solid color-mix(in srgb,#3b82c4 40%,transparent)}
-.gm-st.inj{background:color-mix(in srgb,#d14b4b 16%,var(--panel));color:#c03a3a;border:1px solid color-mix(in srgb,#d14b4b 40%,transparent)}
-.gm-st.race{background:linear-gradient(180deg,#f3d98d,#d4a84f);color:#2a1d05;border:1px solid #a8813a}
-/* the month's order: command buttons */
-.order-ctl .seg.on,.mode2 .seg.on,.menug .seg.on{background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,var(--turf,#2a6b4a)),var(--turf,#2a6b4a));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px color-mix(in srgb,var(--lx-gold-2,#d9b96a) 70%,transparent),0 4px 12px -4px color-mix(in srgb,var(--turf,#2a6b4a) 80%,transparent);color:#fff;font-weight:700}
-/* event windows */
-#sheet{animation:gmPop .36s cubic-bezier(.2,1.2,.4,1) both}
-#sheet .evhead{position:relative}
-#sheet .evhead .av{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--lx-gold,#a8813a),0 6px 14px -6px rgba(0,0,0,.5)}
-#sheet .choices .btn{position:relative;text-align:left;padding-left:30px}
-#sheet .choices .btn::before{content:'▶';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--lx-gold,#a8813a);transition:transform .2s}
-#sheet .choices .btn.pri::before{color:#f6e3ae}
-#sheet .choices .btn:active::before{transform:translate(4px,-50%)}
-#sheet.talkui .choices .btn::before{content:none}
-/* the advance bar */
-.actbar .ab-go svg{animation:gmNudge 2.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){main.gm-enter>*,#sheet,.bnav4 .bn-i.gm-hop svg,.actbar .ab-go svg,.hd-fame.gm-crest .gm-cr::after,.gm-plus{animation:none}}`;document.head.appendChild(st);})();
-render=(o=>function(){const tab0=render.gmTab,fame0=render.gmFame,money0=render.gmMoney;const r=o.apply(this,arguments);try{if(!S)return r;
-    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-    /* tab change */
-    if(tab0!==UI.tab){render.gmTab=UI.tab;const m=document.querySelector('main');if(m&&tab0!=null&&!reduce){m.classList.remove('gm-enter');void m.offsetWidth;m.classList.add('gm-enter');}
-      const cur=document.querySelector('.bnav4 .bn-i[aria-current="true"]');if(cur&&tab0!=null&&!reduce){cur.classList.remove('gm-hop');void cur.offsetWidth;cur.classList.add('gm-hop');}}
-    /* crest */
-    const fe=document.querySelector('.top .hd-fame');const fame=Math.round(S.fame||0);if(fe){fe.classList.add('gm-crest');fe.innerHTML=`<span class="gm-cr" title="馬主の格">${fame}</span><small>格</small>`;fe.setAttribute('aria-label','馬主の格 '+fame);}
-    render.gmFame=fame;if(fame0!=null&&fame>fame0)setTimeout(()=>{try{toast(`馬主の格が上がった　${fame0} → ${fame}`);}catch(e){}},400);
-    /* +money */
-    const now=Math.round(S.money);render.gmMoney=now;if(money0!=null&&now-money0>=50&&!reduce){const mb=document.querySelector('.top .hd-money b');if(mb){const rc=mb.getBoundingClientRect();const el=document.createElement('div');el.className='gm-plus';el.textContent='+'+yen(now-money0);el.style.right=(innerWidth-rc.left+6)+'px';el.style.top=(rc.top+rc.height/2-10)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1700);}}
-    /* horse cards */
+.btn,.seg,.bn-i,.actbar,.mail,.portrait,.stab,.iconbtn,.phbtn{transition:transform .12s ease-out}
+.btn:active,.seg:active,.mail:active,.portrait:active,.stab:active,.iconbtn:active,.phbtn:active,.bn-i:active,.actbar:active{transform:scale(.97)}
+.gm-st{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;font-size:11px;font-weight:700;vertical-align:3px;letter-spacing:.04em;font-family:var(--f-body);border:1px solid currentColor}
+.gm-st.rest{color:#2f6fae}.gm-st.inj{color:#c03a3a}.gm-st.race{color:var(--lx-gold,#a8813a)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gm-st.rest{color:#7fb2e6}:root:not([data-theme="light"]) .gm-st.inj{color:#ef8a8a}}
+:root[data-theme="dark"] .gm-st.rest{color:#7fb2e6}:root[data-theme="dark"] .gm-st.inj{color:#ef8a8a}
+@media (prefers-reduced-motion:reduce){.btn,.seg,.bn-i,.actbar{transition:none}}`;document.head.appendChild(st);})();
+render=(o=>function(){const r=o.apply(this,arguments);try{if(!S)return r;
     document.querySelectorAll('article.panel.horse').forEach(a=>{if(a.dataset.gm)return;const b=a.querySelector('[data-hid]');const h=b&&HZ(+b.dataset.hid);if(!h)return;a.dataset.gm=1;
-      const sk=h.silks||S.silks||{};if(sk.a)a.style.setProperty('--gm-s1',sk.a);if(sk.b)a.style.setProperty('--gm-s2',sk.b);
-      let lab,cls='';if(h.g1>0){lab='G1馬';cls='gold';}else if((h.gw||[]).length){lab='重賞馬';cls='gold';}else if(h.status==='現役'||h.status==='放牧'||h.status==='休養'){lab=(h.starts||0)===0?'未出走':(CLSN[h.cls]||'');cls=(h.starts||0)===0?'new':(h.cls>=5?'op':'');}
-      if(lab)a.insertAdjacentHTML('afterbegin',`<div class="gm-rib ${cls}">${esc(lab)}</div>`);
       const t=a.querySelector('.hhead h3');if(t){const od=S.month&&S.month.orders&&S.month.orders[h.id];const s=h.status==='休養'?['inj','休養中']:h.status==='放牧'?['rest','放牧中']:od&&od.type==='race'?['race','出走予定']:null;if(s)t.insertAdjacentHTML('beforeend',`<span class="gm-st ${s[0]}">${s[1]}</span>`);}});
   }catch(e){console.error('game ui',e);}return r;})(render);
-toast=(o=>function(s){const r=o.apply(this,arguments);try{if(/格が上がった/.test(String(s||''))){const el=document.getElementById('toast');if(el)el.classList.add('lx-plate');}}catch(e){}return r;})(toast);
 /* =========================================================
    馬房の絵で状態を読む（厩舎の画面、馬のカードの上）
    数字や札ではなく、馬の姿と馬房の様子で今の状態がわかる
@@ -10895,23 +10794,23 @@ render=(o=>function(){const r=o.apply(this,arguments);try{if(UI.tab==='stable'&&
 (function(){const st=document.createElement('style');st.textContent=`
 .stalls-sec{margin:4px 0 14px}
 .stalls-hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 6px}.stalls-hd b{font-family:'Shippori Mincho B1',var(--f-disp);font-weight:800;font-size:15px}.stalls-hd small{margin-left:auto;color:var(--muted);font-size:10.5px}
-.stalls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 6px 0;border-radius:12px;background:linear-gradient(180deg,#6b4a2e,#5a3d25);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -6px 0 #3d2918}
-.stall{position:relative;aspect-ratio:1/1.12;border:0;padding:0;background:none;overflow:hidden;border-radius:6px 6px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.st-wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9b7148 0 14px,#8c643d 14px 15px,#a57a4e 15px 29px,#86603b 29px 30px);box-shadow:inset 0 0 0 3px #5e4027}
-.st-open{position:absolute;left:14%;right:14%;top:12%;bottom:30%;background:radial-gradient(120% 90% at 50% 20%,#3a2c20,#1c140d 70%);border:3px solid #4a321e;border-bottom:0;border-radius:4px 4px 0 0}
+.stalls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stall{position:relative;aspect-ratio:1/1;border:1px solid var(--line);padding:0;background:none;overflow:hidden;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.st-wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#7d6248 0 18px,#735a42 18px 19px)}
+.st-open{position:absolute;left:14%;right:14%;top:10%;bottom:34%;background:#1d1712;border-radius:3px 3px 0 0}
 .st-horse{position:absolute;left:50%;width:64%;transform:translateX(-50%);transition:transform .4s;z-index:1;line-height:0}
 .st-horse svg{width:100%;height:auto;display:block}
-.st-door{position:absolute;left:10%;right:10%;bottom:4%;height:30%;z-index:2;background:repeating-linear-gradient(0deg,#7a5232 0 9px,#6c482b 9px 10px);border:3px solid #4a321e;border-radius:2px;box-shadow:0 -2px 0 #3d2918}
-.st-brace{position:absolute;inset:3px;background:linear-gradient(to top right,transparent calc(50% - 2px),#4a321e calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(to top left,transparent calc(50% - 2px),#4a321e calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px));opacity:.7}
-.st-plate{position:absolute;left:8%;right:8%;bottom:-1px;z-index:3;transform:translateY(0);font-size:9.5px;font-weight:700;color:#3a2a14;background:linear-gradient(180deg,#f1dfae,#d7bd7b);border:1px solid #8c6a2e;border-radius:3px;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-family:var(--f-body)}
+.st-door{position:absolute;left:10%;right:10%;bottom:20%;height:16%;z-index:2;background:#5c4430;border-top:2px solid #47331f}
+.st-brace{display:none}
+.st-plate{position:absolute;left:0;right:0;bottom:0;height:20%;display:grid;place-items:center;z-index:3;font-size:10px;font-weight:700;color:var(--ink);background:var(--panel);border-top:1px solid var(--line);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-family:var(--f-body)}
 /* poses */
 .s-up .st-horse{top:6%;transform:translateX(-50%) translateY(4%) rotate(-4deg);z-index:3}
 .s-mid .st-horse{top:12%;transform:translateX(-50%) translateY(6%);z-index:1}
 .s-tired .st-horse{top:22%;transform:translateX(-50%) translateY(12%) rotate(10deg) scale(.86);filter:brightness(.55) saturate(.7);z-index:1}
 .s-inj .st-horse{top:34%;transform:translateX(-50%) rotate(64deg) scale(.7);filter:brightness(.5);z-index:1}
 .st-band{position:absolute;left:58%;bottom:18%;width:22%;height:9%;background:repeating-linear-gradient(90deg,#fff 0 3px,#e8e8e8 3px 4px);border-radius:2px}
-.st-hay{position:absolute;left:24%;right:24%;bottom:32%;height:12%;background:radial-gradient(ellipse at 50% 100%,#d9b45a,#b88f37 60%,transparent 70%);opacity:.9}
-.st-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);font-style:normal;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:2px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.st-hay{position:absolute;left:24%;right:24%;bottom:36%;height:12%;background:radial-gradient(ellipse at 50% 100%,#d9b45a,#b88f37 60%,transparent 70%);opacity:.9}
+.st-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:2px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .st-tag.out{background:#e9f3e3;color:#2f6b3d;border:1px solid #2f6b3d}
 .st-tag.inj{background:#fff;color:#c03a3a;border:1px solid #c03a3a}
 .st-bib{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-style:normal;font:800 11px/1 var(--f-num);color:#111;background:#fff;border:1px solid #bbb;padding:3px 6px 4px;border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.35)}
@@ -10983,14 +10882,14 @@ function wkAnswer(a){if(!WK||WK.answered)return;WK.answered=1;const h=HZ(WK.hid)
 function wkClose(){if(WK){clearTimeout(WK.to);clearTimeout(WK.end);}WK=null;const el=document.getElementById('wk3d');if(el)el.remove();try{render();}catch(e){}}
 render=(o=>function(){const r=o.apply(this,arguments);try{if(UI.tab==='stable'&&S&&!S.over)document.querySelectorAll('article.panel.horse').forEach(a=>{if(a.querySelector('.wk-btn'))return;const b=a.querySelector('[data-hid]');const h=b&&HZ(+b.dataset.hid);if(!wkCan(h))return;const hd=a.querySelector('.hhead');if(hd)hd.insertAdjacentHTML('afterend',`<button class="wk-btn" data-act="wkOpen" data-hid="${h.id}"><i>▶</i><span><b>先月の追い切りを見る</b><small>動きを見て、状態を見立てる</small></span></button>`);});}catch(e){console.error('workout',e);}return r;})(render);
 (function(){const st=document.createElement('style');st.textContent=`
-.wk-btn{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 2px;padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--lx-gold-2,#d9b96a) 70%,transparent);background:linear-gradient(100deg,#13261b,#1e3a29 60%,#2a4a33);color:#f4ecd4;text-align:left;cursor:pointer;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
-.wk-btn i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;font-size:11px;color:#2a1d05;background:linear-gradient(180deg,#fff0c2,#d9b25a);box-shadow:0 0 0 3px rgba(217,185,106,.25)}
-.wk-btn span{display:flex;flex-direction:column;gap:1px;min-width:0}.wk-btn b{font-family:'Shippori Mincho B1',serif;font-size:14px;letter-spacing:.04em}.wk-btn small{font-size:10.5px;opacity:.75}
-.wk-btn:active{transform:scale(.97)}
+.wk-btn{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 2px;padding:8px 12px;border-radius:8px;border:1px solid var(--lx-hair,rgba(168,129,58,.35));background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.wk-btn i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-size:9px;color:var(--lx-gold,#a8813a);border:1px solid var(--lx-gold,#a8813a)}
+.wk-btn span{display:flex;flex-direction:column;gap:1px;min-width:0}.wk-btn b{font-family:'Shippori Mincho B1',serif;font-size:14px;letter-spacing:.04em}.wk-btn small{font-size:10.5px;color:var(--muted)}
+.wk-btn:active{transform:scale(.98)}
 #wk3d{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#17301f,#070d09 70%);color:#eef3ef;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);animation:wkIn .35s ease-out both}
 @keyframes wkIn{from{opacity:0}to{opacity:1}}
 #wk3d .wk-hd{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
-#wk3d .wk-tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.14em;padding:3px 7px;border-radius:3px;color:#2a1d05;background:linear-gradient(180deg,#f3d98d,#c99b45)}
+#wk3d .wk-tag{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.14em;padding:3px 7px;border-radius:3px;color:#e6cf97;border:1px solid rgba(230,207,151,.6)}
 #wk3d .wk-hd b{flex:1;min-width:0;font-family:'Shippori Mincho B1',serif;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wk3d .wk-hd small{font-size:11px;opacity:.75;white-space:nowrap}
 #wk3d .wk-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:18px}
@@ -11001,7 +10900,7 @@ render=(o=>function(){const r=o.apply(this,arguments);try{if(UI.tab==='stable'&&
 #wk3d .wk-side{flex:1;min-height:0;overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px}
 #wk3d .wk-lead{margin:0;font-size:13.5px;line-height:1.75;color:#d7e2da}#wk3d .wk-lead b{color:#ffe3a0}
 #wk3d .btn{color:#eef3ef;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2)}
-#wk3d .btn.pri{color:#2a1d05;background:linear-gradient(180deg,#f3d98d,#c99b45);border-color:#a8813a}
+#wk3d .btn.pri{color:#14110b;background:#d9bd7e;border-color:#d9bd7e}
 #wk3d .wk-clock{display:flex;gap:8px}
 #wk3d .wk-clock span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(217,185,106,.35);animation:wkPop .4s cubic-bezier(.3,1.5,.5,1) both}
 #wk3d .wk-clock span:nth-child(2){animation-delay:.12s}#wk3d .wk-clock span:nth-child(3){animation-delay:.24s}
@@ -11012,7 +10911,7 @@ render=(o=>function(){const r=o.apply(this,arguments);try{if(UI.tab==='stable'&&
 #wk3d .wk-q{margin:4px 0 0;font-family:'Shippori Mincho B1',serif;font-size:17px;text-align:center;letter-spacing:.08em}
 #wk3d .wk-ch{display:flex;gap:6px}#wk3d .wk-ch .btn{flex:1;min-width:0;padding:12px 2px;font-weight:700}
 #wk3d .wk-res{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px;border-radius:8px;background:rgba(255,255,255,.06)}#wk3d .wk-res b{font-family:'Shippori Mincho B1',serif;font-size:18px}
-#wk3d .wk-res.ok{background:linear-gradient(180deg,rgba(243,217,141,.22),rgba(201,155,69,.12));box-shadow:inset 0 0 0 1px rgba(217,185,106,.6)}#wk3d .wk-res.ok b{color:#ffe3a0}
+#wk3d .wk-res.ok{box-shadow:inset 0 0 0 1px rgba(217,189,126,.6)}#wk3d .wk-res.ok b{color:#ffe3a0}
 #wk3d .wk-res small{font-size:12px;opacity:.8}
 #wk3d .wk-say{margin:0;font-size:13.5px;line-height:1.75;color:#d7e2da}#wk3d .wk-note{margin:0;font-size:13px;color:#9fd8b5}
 #wk3d .wk-eye{margin:0;font-size:12px;opacity:.85;text-align:right}#wk3d .wk-eye .num{font-weight:700;color:#ffe7a3}
