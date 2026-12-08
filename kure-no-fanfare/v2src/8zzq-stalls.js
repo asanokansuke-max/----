@@ -19,7 +19,7 @@ function stallHTML(h){const m=stallMood(h),od=S.month&&S.month.orders&&S.month.o
   return `<button class="stall s-${m}${race?' s-race':''}" data-act="stallGo" data-hid="${h.id}" aria-label="${esc(h.name)}：${say}${race?'。今月出走予定':''}">
     <span class="st-wall"></span><span class="st-open"></span>
     ${m==='out'?'<span class="st-hay"></span>':`<span class="st-horse">${horseSVG(h,72)}${m==='inj'?'<i class="st-band"></i>':''}</span>`}
-    <span class="st-door"><i class="st-brace"></i>${race?`<i class="st-bib">出走</i>`:''}${m==='out'?'<i class="st-tag out">放牧中</i>':m==='inj'?'<i class="st-tag inj">治療中</i>':''}</span>
+    <span class="st-door"><i class="st-brace"></i></span>${race?`<i class="st-badge race">出走</i>`:m==='out'?'<i class="st-badge out">放牧中</i>':m==='inj'?'<i class="st-badge inj">治療中</i>':''}
     ${m==='tired'?'<i class="st-fx zz">z z</i>':''}${shine?'<i class="st-fx sh">✦</i>':''}${love?'<i class="st-fx lv">♥</i>':''}
     <span class="st-plate">${esc(nm)}</span></button>`;}
 function stallsHTML(){const H=racing().filter(h=>['現役','放牧','休養'].includes(h.status));if(!H.length)return '';
@@ -37,6 +37,8 @@ render=(o=>function(){const r=o.apply(this,arguments);try{if(UI.tab==='stable'&&
 .st-horse svg{width:100%;height:auto;display:block}
 .st-door{position:absolute;left:10%;right:10%;bottom:20%;height:16%;z-index:2;background:#5c4430;border-top:2px solid #47331f}
 .st-brace{display:none}
+.st-badge{position:absolute;left:5px;top:5px;z-index:5;font-style:normal;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:3px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.st-badge.race{background:#fff;color:#111;border:1px solid #bbb}.st-badge.out{background:#e9f3e3;color:#2f6b3d;border:1px solid #2f6b3d}.st-badge.inj{background:#fff;color:#c03a3a;border:1px solid #c03a3a}
 .st-plate{position:absolute;left:0;right:0;bottom:0;height:20%;display:grid;place-items:center;z-index:3;font-size:10px;font-weight:700;color:var(--ink);background:var(--panel);border-top:1px solid var(--line);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-family:var(--f-body)}
 /* poses */
 .s-up .st-horse{top:6%;transform:translateX(-50%) translateY(4%) rotate(-4deg);z-index:3}
@@ -52,7 +54,7 @@ render=(o=>function(){const r=o.apply(this,arguments);try{if(UI.tab==='stable'&&
 .s-race .st-bib::before{content:'';position:absolute;left:50%;top:-5px;width:1px;height:5px;background:#ccc}
 .st-fx{position:absolute;z-index:4;font-style:normal;pointer-events:none}
 .st-fx.zz{right:16%;top:16%;font:700 11px/1 var(--f-num);color:#c9d6ff;letter-spacing:2px;animation:stZz 2.4s ease-in-out infinite}
-.st-fx.sh{left:22%;top:14%;color:#ffe9a8;font-size:13px;text-shadow:0 0 6px #ffd76a;animation:stSh 1.8s ease-in-out infinite}
+.st-fx.sh{right:16%;top:36%;color:#ffe9a8;font-size:13px;text-shadow:0 0 6px #ffd76a;animation:stSh 1.8s ease-in-out infinite}
 .st-fx.lv{right:18%;top:10%;color:#ff8fa8;font-size:12px;animation:stLv 2.2s ease-in-out infinite}
 @keyframes stZz{0%,100%{opacity:.3;transform:translateY(2px)}50%{opacity:1;transform:translateY(-3px)}}
 @keyframes stSh{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
