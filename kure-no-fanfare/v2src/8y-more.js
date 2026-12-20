@@ -5,11 +5,13 @@ const ownerNm=()=>S.part===1?S.parent.name:(S.child&&S.child.name)||'';
 /* ---- 1. 祝勝会: the first win, the first graded win, the first G1 ---- */
 applyRace=(o=>function(RC){const r=o.apply(this,arguments);try{const w=(RC.order||[])[0];if(w&&w.mine&&w.h&&!w.out){const g=RC.race,kind=g.grade==='G1'&&!S.flags.party_g1?'g1':g.g&&!S.flags.party_gr?'gr':!S.flags.party_1?'first':null;
   if(kind){S.flags.party_1=1;if(g.g)S.flags.party_gr=1;if(g.grade==='G1')S.flags.party_g1=1;pushEv('party',{kind,hid:w.h.id,name:w.h.name,race:g.name,jid:w.jid&&w.jid!=='stable'?w.jid:null,jname:w.jname,tr:w.h.trainer});}}}catch(e){}return r;})(applyRace);
+const EV_PARTY0=EV.party; /* the story party (Kujo, month 4) has no race data: keep it */
 EV.party={r:d=>{const tn=P(d.tr)?P(d.tr).n.split(' ')[0]:'調教師',jn=(d.jname||'').split(' ')[0],ttl=d.kind==='g1'?'G1の夜':d.kind==='gr'?'重賞の祝杯':'はじめての勝利';
   const body=d.kind==='first'?`${d.race}で${d.name}が勝った夜。三國が、駅前の小さな焼き鳥屋を予約していた。\n\n${tn}「…勝つっていうのは、何度経験してもいいもんですな」\n${jn?`${jn}「ゴール板を過ぎたとき、${d.name}が首を上げたんです。わかってるんですよ、あいつ」\n`:''}三國「${ownerNm()}さんの、最初の一勝です。…今日のことは、ずっと覚えておきましょう」\n\n乾杯の音が、店の中に小さく響いた。`
    :d.kind==='gr'?`${d.race}を勝った夜、ホテルの宴会場で関係者が集まった。生産者の中原も、日高から駆けつけてくれた。\n\n中原「…あの子が、重賞を。わしは何もしとらん。あんたたちが育てたんだ」\n${jn?`${jn}「次は、もっと大きいところで」\n`:''}${tn}「浮かれるのは今夜だけです。明日からまた調教ですよ」`
    :`${d.race}。G1の表彰台に立った夜は、なかなか眠れなかった。\n\n携帯には、何十件ものメッセージ。知らない番号からもあった。\n\n三國が、そっとグラスを差し出した。「${S.part===1?'お父様に、報告しましょう':'お父様にも、届いていますよ'}」\n\n窓の外に、${d.race.includes('有馬')?'暮れの中山':'競馬場'}の灯りがまだ残っていた。`;
   return{p:'mikuni',from:'三國 透',title:ttl,body,ch:['乾杯する']};},f:(d)=>{trust(d.tr,4);if(d.jid)trust(d.jid,4);trust('mikuni',3);const h=HZ(d.hid);if(h)h.bond=clamp((h.bond||0)+5,0,100);return '';}};
+{const r1=EV.party.r,f1=EV.party.f;EV.party={r:d=>d&&d.race?r1(d):EV_PARTY0.r(d),f:(d,i)=>d&&d.race?f1(d,i):EV_PARTY0.f(d,i)};}
 /* ---- 2. 有馬記念の前夜 (after the draw) ---- */
 showArimaPrelude=(o=>function(){const RC=UI.race;if(RC&&RC.drawn&&!RC.eveDone){RC.eveDone=1;const me=RC.field.find(f=>f.mine);if(me){const h=me.h,tn=P(h.trainer)?P(h.trainer).n.split(' ')[0]:'調教師';
   openModal(`<div class="from-line">有馬記念の前夜</div><h2 class="arima-t">前夜</h2><div class="letter">${esc(`夜十時。電話が鳴った。\n\n${tn}「${h.name}、カイバは全部食べました。いつもより落ち着いています。…やれることは、全部やりました」\n\n電話を切ると、すぐにまた鳴った。中原だった。\n「…あの芦毛の母親がな、生きとったら、なんと言うかと思ってな。それだけだ。寝てくれ」\n\n${S.part===1?'窓の外は冷え込んでいた。四十年前のあの日も、こんな夜だったのだろうか。父は、前の晩に何を考えていたのだろう。':'机の上に、父の古い馬券が一枚置いてある。四十年前の、有馬記念の単勝。'}\n\n明日、暮れの中山へ行く。`)}</div><div class="row"><span class="sp"></span><button class="btn gold" data-act="eveGo">当日の朝へ</button></div>`,{lock:true});return;}}return o.apply(this,arguments);})(showArimaPrelude);

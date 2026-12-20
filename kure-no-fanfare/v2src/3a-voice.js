@@ -144,7 +144,7 @@ const VOICE={
 };
 function V(id,key,vars={}){
   const v=VOICE[id]||VOICE._;let x=v[key];if(x==null)x=VOICE._[key];if(x==null)return '';
-  if(Array.isArray(x))x=typeof vars.i==='number'?x[vars.i]:pick(x);
+  if(Array.isArray(x))x=typeof vars.i==='number'?x[vars.i%x.length]:pick(x);if(x==null)return '';
   if(typeof x==='object')return x;
   return x.replace(/\{(\w+)\}/g,(m,k)=>vars[k]!=null?vars[k]:(k==='o'&&S?ownerName():m));
 }
