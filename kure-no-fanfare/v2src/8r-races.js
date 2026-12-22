@@ -38,7 +38,7 @@ entryStatus=(o=>function(h,r){if(r&&(r.abroad||r.local||r.jump))return{st:'確�
 /* ---- 斤量 and handicaps; apprentice allowances ---- */
 const APPR={komori:[3,'▲'],hinata:[1,'☆']};
 mkRunner=(o=>function(x,race,going){const r=o.apply(this,arguments);try{
-  const fem=x.h?x.h.sex==='牝':R()<.2,base=race.grp==='2'?55:race.grp==='3'?57:58;let kg=base-(fem?2:0);
+  const fem=x.h?x.h.sex==='牝':race.sex?true:R()<(race.g?.1:.3);r.fem=fem;const base=race.grp==='2'?55:race.grp==='3'?57:58;let kg=base-(fem?2:0);
   if(race.hc){kg=Math.round(clamp(55+(r.exp-race.mean)*.55,49,59.5)*2)/2;r.exp-=(kg-55)*.55;}
   if(!race.g&&!race.jump){const ap=x.jid&&APPR[x.jid];if(ap&&!(x.jid==='hinata'&&JK('hinata')&&JK('hinata').sk>=76)){kg-=ap[0];r.exp+=ap[0]*.4;r.jmark=ap[1];}
     else if(!x.jid&&R()<.12){const k=pick([[3,'▲'],[2,'△'],[1,'☆']]);kg-=k[0];r.exp+=k[0]*.4;r.jmark=k[1];}}

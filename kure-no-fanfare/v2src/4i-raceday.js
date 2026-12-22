@@ -124,20 +124,21 @@ const NPTR=['(美)高村','(栗)松永','(美)尾上','(栗)角田','(美)堀内
 const NPOW=['ターフクラブ','(有)北斗牧場','山城 正和','小田切 健','(株)ブルーライン','早瀬 恵子','岡村 勝','(有)青雲ファーム','サンライズHC','千葉 一郎'];
 function npPrev(RC,f,i){
   const d=paperData(RC),seed=RC.race.name+S.t+f.no;
-  const own=f.h&&f.h.rec?f.h.rec.slice(0,3):[];
+  const np=typeof npOf==='function'?npOf(f):null,hr=np?np.rec:f.h&&f.h.rec;
+  const own=hr?hr.slice(0,3):[];
   return [0,1,2].map(k=>{
     const o=own[k];const hv=hh(seed+'p'+k);
-    if(f.h&&f.h.rec&&!o)return null;
+    if(hr&&!o)return null;
     const p=o?o.pos:d.prev[i][k].p,of=o?o.of:d.prev[i][k].of,nm=o?o.n:d.prev[i][k].n;
     const dist=o?o.d:RC.race.dist+[-200,0,200,400][Math.floor(hv*4)],surf=o?o.s:RC.race.surf;
     const t=o?o.t:S.t-1-k*(1+Math.floor(hv*2));const mo=((t%12)+12)%12+1;
     const crs=pick2(['中山','東京','京都','阪神','中京','新潟','福島'],seed+k+'c');
-    const tm=dist/(16.35-(p-1)*.04-(surf==='ダ'?.6:0))+hv*.6,mm=Math.floor(tm/60),ss=(tm-mm*60).toFixed(1).padStart(4,'0');
+    const tm=o&&o.tm?o.tm:stdTime(dist,surf)+(p-1)*.14+hv*.6,mm=Math.floor(tm/60),ss=(tm-mm*60).toFixed(1).padStart(4,'0');
     const up=(surf==='ダ'?36.4:34.4)+(p-1)*.12+(hh(seed+k+'u')-.5)*1.4;
     const st={逃げ:[1,1,1],先行:[3,3,2],差し:[8,7,5],追込:[12,12,9]}[f.style]||[6,6,6];
     const corner=st.map(x=>clamp(x+Math.round((hh(seed+k+x)-.5)*3),1,of)).map(x=>'①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯'[x-1]).join('');
     const pop=o?o.pop:clamp(Math.round(p+(hv-.5)*6),1,of);
-    return {p,of,nm:nm.replace(/ステークス/,'S'),dist,surf,going:o?o.going:pick2(['良','良','良','稍','重'],seed+k+'g'),tm:`${mm}.${ss}`,up:up.toFixed(1),corner,pop,mo,day:1+Math.floor(hv*27),crs:o?'':((typeof GR!=='undefined'&&GR.find&&(GR.find(g=>g.n===nm)||{}).course)||crs),j:o?o.j:f.jname};});
+    return {p,of,nm:nm.replace(/ステークス/,'S'),dist,surf,going:o?o.going:pick2(['良','良','良','稍','重'],seed+k+'g'),tm:`${mm}.${ss}`,up:up.toFixed(1),corner,pop,mo,day:1+Math.floor(hv*27),crs:o?(o.crs||''):((typeof GR!=='undefined'&&GR.find&&(GR.find(g=>g.n===nm)||{}).course)||crs),j:o?o.j:f.jname};});
 }
 function courseSVG(r){const dirt=r.surf==='ダ';return `<svg width="74" height="52" viewBox="0 0 74 52" aria-hidden="true"><rect x="1" y="1" width="72" height="50" fill="#faf6ea" stroke="#141210"/><rect x="8" y="10" width="58" height="30" rx="15" fill="none" stroke="${dirt?'#9a7a52':'#2f6e3a'}" stroke-width="5"/><rect x="8" y="10" width="58" height="30" rx="15" fill="none" stroke="#141210" stroke-width=".6"/><path d="M50 40l-8 0" stroke="#c8161d" stroke-width="2"/><path d="M44 37l-3 3 3 3" fill="none" stroke="#c8161d" stroke-width="1.5"/><text x="37" y="28" font-size="8" text-anchor="middle" font-family="sans-serif" fill="#141210">${r.dist}m</text><text x="37" y="50" font-size="6" text-anchor="middle" font-family="sans-serif" fill="#3a352c">${esc(r.course)} ${dirt?'ダ':'芝'}</text></svg>`;}
 ACT.paper=()=>{const RC=UI.race,r=RC.race,F=RC.field,d=paperData(RC),n=F.length;
@@ -149,16 +150,16 @@ ACT.paper=()=>{const RC=UI.race,r=RC.race,F=RC.field,d=paperData(RC),n=F.length;
   const cls=r.grade==='G1'||r.grade==='G2'||r.grade==='G3'?`${/2歳/.test(r.name)?'2歳':/3歳/.test(r.name)||r.sex?'3歳':'3歳以上'}オープン（国際）（指定）${r.grade==='G1'?'定量':'別定'}`:`${/2歳/.test(r.name)?'2歳':/3歳/.test(r.name)?'3歳':'3歳以上'}${r.grade==='新馬'?'新馬':r.grade==='未勝利'?'未勝利':r.grade}（混合）馬齢`;
   const order=F.map((f,i)=>i).reverse();   // newspapers run right-to-left: 1番 sits at the right edge
   const prevs=F.map((f,i)=>npPrev(RC,f,i));
-  const info=F.map((f,i)=>{const h=f.h,sex=h?h.sex:pick2(['牡','牡','牝','セ'],r.name+f.no),fa=/2歳/.test(r.name)?2:/3歳/.test(r.name)?3:0,age=h?ageOf(h):fa||3+Math.floor(hh(f.no+'a'+r.name)*3);
+  const info=F.map((f,i)=>{const np=npOf(f),h=f.h||np,sex=h?h.sex:r.sex?'牝':pick2(['牡','牡','牝','セ'],f.name),fa=r.grp==='2'?2:r.grp==='3'?3:0,age=h?ageOf(h):fa||3+Math.floor(hh(f.no+'a'+r.name)*3);
     const coat=h?h.coat:pick2(['鹿毛','黒鹿毛','栗毛','芦毛','青鹿毛','栃栗毛'],r.name+f.no+'co');
-    const kin=r.grade==='G1'?(sex==='牝'?56:58):(sex==='牝'?54:56)+(hh(f.no+'k')<.3?1:0);
-    const sire=h&&ST(h.sire)?ST(h.sire).n:pick2(S.stallions.map(x=>x.n),r.name+f.no+'s');
-    const dam=h&&h.damName?h.damName:pick2(['ミスティローズ','サクラノユメ','ブルーメロディ','ハルカゼ','レディアリス','シロガネノヒメ','ノーブルラン','ユメミグサ'],r.name+f.no+'d');
-    const bms=pick2(S.stallions.map(x=>x.n),r.name+f.no+'b');
-    const tr=f.mine&&h&&P(h.trainer)?`(${pick2(['美','栗'],h.trainer)})${P(h.trainer).n.split(' ')[0]}`:pick2(NPTR,r.name+f.no+'t');
-    const ow=f.mine?ownerName():f.rival&&h&&OWN[h.owner]?OWN[h.owner].n:pick2(NPOW,r.name+f.no+'o');
-    const w=h?h.wins||0:Math.floor(hh(f.no+'w'+r.name)*(r.g?5:2));const st=h?h.starts||0:w+3+Math.floor(hh(f.no+'s'+r.name)*12);
-    const s2=Math.floor((st-w)*hh(f.no+'2'+r.name)*.3),s3=Math.floor((st-w-s2)*hh(f.no+'3'+r.name)*.3);
+    const kin=f.kg||(r.grade==='G1'?(sex==='牝'?56:58):(sex==='牝'?54:56)+(hh(f.name+'k')<.3?1:0));
+    const sire=h&&ST(h.sire)?ST(h.sire).n:pick2(S.stallions.map(x=>x.n),f.name+'s');
+    const dam=h&&h.damName?h.damName:pick2(['ミスティローズ','サクラノユメ','ブルーメロディ','ハルカゼ','レディアリス','シロガネノヒメ','ノーブルラン','ユメミグサ'],f.name+'d');
+    const bms=pick2(S.stallions.map(x=>x.n),f.name+'b');
+    const tr=f.mine&&h&&P(h.trainer)?`(${pick2(['美','栗'],h.trainer)})${P(h.trainer).n.split(' ')[0]}`:np?np.tr:pick2(NPTR,f.name+'t');
+    const ow=f.mine?ownerName():f.rival&&h&&OWN[h.owner]?OWN[h.owner].n:np?np.ow:pick2(NPOW,f.name+'o');
+    const w=np?np.w:h?h.wins||0:Math.floor(hh(f.no+'w'+r.name)*(r.g?5:2));const st=np?np.st:h?h.starts||0:w+3+Math.floor(hh(f.no+'s'+r.name)*12);
+    const s2=np?np.s2:Math.floor((st-w)*hh(f.name+'2')*.3),s3=np?np.s3:Math.floor((st-w-s2)*hh(f.name+'3')*.3);
     const tv=hh(r.name+f.no+'tr'),tq=f.cond+(f.mine?0:(tv-.5)*2.4),crs=pick2(['栗坂','美坂','栗CW','美W'],r.name+f.no+'tc'),saka=/坂/.test(crs);
     const t4=(saka?52.4:(crs==='美W'?66.6:82.6))-(tq-3)*(saka?1.1:1.4)+(tv-.5),last=(12.6-(tq-3)*.25+(hh(f.no+'l'+r.name)-.5)*.4);
     const trn=[crs,`${saka?'4F':crs==='美W'?'5F':'6F'} ${t4.toFixed(1)}-${last.toFixed(1)}`,pick2(['強','一杯','馬也','G前仕掛'],r.name+f.no+'tk')];
