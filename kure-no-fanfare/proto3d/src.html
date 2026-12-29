@@ -800,6 +800,7 @@ const NX=NG+NWK+1,BULK=[[24,74,30,16,6.5,1],[-6,78,22,12,1.8,1],[-46,84,11,11,-3
   [46,74,8,13,2.6,0],[78,86,13,10,2.8,0],[-66,130,19,12,3.2,0],[-92,107,9,13,3.6,0],[-68,108,10,14,1.8,0],[-60,87,8,8,1.7,0],[-46,116,6,10,-1.8,0],
   [-106,78,9,11,3.2,0],[-124,84,15,10,3.4,0],[74,162,17,8,2.6,0],[46,139,13,11,1.6,0],[68,130,9,12,2,0],[97,149,8,9,2,0],
   [43,35,5,8,-.8,0],[108,60,7,8,-.8,0],[-117,42,6,12,-.8,0],[-148,59,9,9,-.8,0]];
+const TAILK=0.78,tailW=(y,z)=>SS(-94,-112,z)*SS(100,112,y);
 const SS=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);};
 function buildHorse(sets,ix){const R=sets[0].slice(),n=R.length/3,W=new Float32Array(n),D=new Float32Array(n),nor=A=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.setIndex(ix);g.computeVertexNormals();return g.attributes.normal.array;};
   for(let v=0;v<n;v++){const y=R[v*3+1],z=R[v*3+2];for(const [a,b,p,q,k,d] of BULK){const u=(z-a)/p,w=(y-b)/q,e=u*u+w*w;if(e<9){const h=k*Math.exp(-e);if(d)D[v]+=h;else W[v]+=h;}}
@@ -810,6 +811,14 @@ function buildHorse(sets,ix){const R=sets[0].slice(),n=R.length/3,W=new Float32A
     for(let v=0;v<n;v++){const y=R[v*3+1],z=R[v*3+2];if(z<98||y<116)continue;const xe=R[v*3]>0,e=(xe?SS(168,174.5,y):SS(169,176.5,y))*SS(102,105,z)*k,j=SS(3.2,-1.2,y-(121.6+(125-z)*.3))*SS(107,113,z)*(y<131?1:0)*k;if(!e&&!j)continue;
       const oy=e?(xe?169:170.5):131,oz=e?(xe?109.5:106.5):103,a=e?(xe?1.15:1.3)*e:-.13*j,ca=Math.cos(a),sa=Math.sin(a),py=y-oy,pz=z-oz,ey=py*ca+pz*sa-py,ez=pz*ca-py*sa-pz;A[v*3+1]+=ey*c+ez*s;A[v*3+2]+=ez*c-ey*s;}};
   const eff=R.slice();
+  /* the point of the buttock: the stride leaves a sharp corner in the skin there; eased round in every stage */
+  {const nb=Array.from({length:n},()=>new Set()),L=[];for(let t=0;t<ix.length;t+=3)for(let k=0;k<3;k++){const a=ix[t+k],b=ix[t+(k+1)%3];if(a!==b){nb[a].add(b);nb[b].add(a);}}
+    for(let v=0;v<n;v++){const y=R[v*3+1],z=R[v*3+2],w=SS(-54,-72,z)*SS(-128,-116,z)*SS(76,88,y)*SS(128,117,y)*SS(2.5,7,Math.abs(R[v*3]));if(w>.01&&nb[v].size)L.push([v,w*.6,[...nb[v]]]);}
+    sets.forEach(A=>{for(let q=0;q<(n>4000?12:5);q++){const T=L.map(([v,w,N])=>[0,1,2].map(c=>{let m=0;for(const u of N)m+=A[u*3+c];return A[v*3+c]+(m/N.length-A[v*3+c])*w;}));L.forEach(([v],j)=>{A[v*3]=T[j][0];A[v*3+1]=T[j][1];A[v*3+2]=T[j][2];});}});}
+  /* the pelvis tucks less, and the tail is a racehorse's length: both worked in each stage about its own loin and dock */
+  {const loin=at(-44,140),dock=at(-94,134),RR=R.slice();sets.forEach((A,f)=>{const g=f<=NG?0.45:.4,lz=A[loin*3+2],ly=A[loin*3+1],h=Math.max(0,Math.atan2(ly-A[dock*3+1],lz-A[dock*3+2])-.2)*g;
+    if(f&&h)for(let v=0;v<n;v++){const y=RR[v*3+1],z=RR[v*3+2],w=SS(-44,-86,z)*SS(92,122,y);if(!w)continue;const a=h*w,c=Math.cos(a),q=Math.sin(a),Y=A[v*3+1]-ly,Z=A[v*3+2]-lz;A[v*3+1]=ly+Y*c-Z*q;A[v*3+2]=lz+Z*c+Y*q;}
+    const dz=A[dock*3+2],dy=A[dock*3+1];for(let v=0;v<n;v++){const w=tailW(RR[v*3+1],RR[v*3+2]);if(w){const k=1-(1-TAILK)*w;A[v*3+1]=dy+(A[v*3+1]-dy)*k;A[v*3+2]=dz+(A[v*3+2]-dz)*k;}}});}
   sets.forEach((A,f)=>{const N=nor(A);for(let v=0;v<n;v++){const k=W[v]+D[v]*Math.max(0,-N[v*3+1]);if(k)for(let q=0;q<3;q++)A[v*3+q]+=N[v*3+q]*k;}if(f>0&&f<=NG)face(A,1);});
   /* one more stage, laid on top of the gallop in the drive to the line (weight 0-1): the neck stretched low and long, the nose pushed out */
   for(let v=0;v<n;v++){const y=R[v*3+1],z=R[v*3+2];const w=SS(38,74,z)*SS(98,116,y);if(!w)continue;const a=-.17*w,b=.15*SS(80,98,z)*SS(100,112,y);let Y=y-128,Z=z-40;const y1=Y*Math.cos(a)+Z*Math.sin(a),z1=Z*Math.cos(a)-Y*Math.sin(a);Y=y1+128;Z=z1+40+3*w;
@@ -1089,8 +1098,8 @@ function hairOf(mesh,coat,i){const geo=mesh.geometry,pa=geo.attributes.position,
     for(let q=0;q<=4;q++){const u=q/4;pts.push([side*(.4+u*(6.5+lift*5)+Math.sin(u*3.1)*2.2),yy+Math.sin(Math.min(1,u*1.6)*1.57)*(1.6+lift*3)-u*u*L*(.72-lift*.42),pa.getZ(k)-u*L*(.6+lift*.4),k,u*.8]);}lock(pts,(MOBILE?3.:1.4)+rnd()*(MOBILE?1.8:1.),rnd()*2+t*7,.7+rnd()*.7,side,.55,0,0,.25,1);}
   axis=[near(0,175,88),near(0,176,108),0];for(let j=0;j<7;j++){const k=near((rnd()-.5)*4,174,110),pts=[];for(let q=0;q<=3;q++){const u=q/3;pts.push([(j-3)*.9+u*(j-3)*.5,175-u*(13+rnd()*2),111+u*5.5+Math.sin(u*3)*2.2,k,u*.45]);}lock(pts,1.1,rnd()*6,.8+rnd()*.5,0,.4,1,1,0,0);}
   /* tail: down the middle of the model's own tail, longer and fuller, the ends flying */
-  const TC=[[-88,137],[-100,138],[-112,139.5],[-126,140.5],[-142,138.5],[-158,133],[-170,127]],kk=TC.map(([z,y])=>near(0,y,z));const NT=MOBILE?34:72,ax=kk.map((k,q)=>[kk[Math.min(kk.length-1,q+1)],kk[Math.max(0,q-1)],0]);
-  for(let j=0;j<NT;j++){const a=rnd()*6.283,rr=Math.sqrt(rnd()),st=Math.floor(rnd()*3),pts=[],ex=18+rnd()*30;for(let q=st;q<TC.length+2;q++){const e=Math.max(0,q-TC.length+1),c=TC[Math.min(q,TC.length-1)],R=(q<1?2.2:3.4+Math.min(q,5)*1.05)*rr,z=c[0]-e*ex/2,y=c[1]-e*(4+rr*5)-e*e*2.4;pts.push([Math.cos(a)*R,y+Math.sin(a)*R*1.15,z,kk[Math.min(q,TC.length-1)],Math.max(0,(q-1)/(TC.length))*1.15,ax[Math.min(q,TC.length-1)]]);}
+  const TC=[[-88,137],[-100,138],[-112,139.5],[-126,140.5],[-142,138.5],[-158,133],[-170,127]].map(([z,y])=>{const k=1-(1-TAILK)*tailW(y,z);return [-94+(z+94)*k,134+(y-134)*k];}),kk=TC.map(([z,y])=>near(0,y,z));const NT=MOBILE?34:72,ax=kk.map((k,q)=>[kk[Math.min(kk.length-1,q+1)],kk[Math.max(0,q-1)],0]);
+  for(let j=0;j<NT;j++){const a=rnd()*6.283,rr=Math.sqrt(rnd()),st=Math.floor(rnd()*3),pts=[],ex=8+rnd()*18;for(let q=st;q<TC.length+2;q++){const e=Math.max(0,q-TC.length+1),c=TC[Math.min(q,TC.length-1)],R=(q<1?2.2:3.4+Math.min(q,5)*1.05)*rr,z=c[0]-e*ex/2,y=c[1]-e*(4+rr*5)-e*e*2.4;pts.push([Math.cos(a)*R,y+Math.sin(a)*R*1.15,z,kk[Math.min(q,TC.length-1)],Math.max(0,(q-1)/(TC.length))*1.15,ax[Math.min(q,TC.length-1)]]);}
     lock(pts,(MOBILE?2.2:1.5)+rnd(),rnd()*2.2,.65+rnd()*.8,Math.cos(a),Math.sin(a)*.7+.45,0,-Math.sin(a)*.8,Math.cos(a)*.8,0);}
   const g=new THREE.BufferGeometry(),F=(a,n)=>new THREE.Float32BufferAttribute(a,n);g.setAttribute('position',F(pos,3));g.setAttribute('normal',F(nrm,3));g.setAttribute('color',F(col,3));g.setAttribute('aL',F(al,2));g.setIndex(ix);g.morphTargetsRelative=true;
   g.morphAttributes.position=mt.map((a,f)=>{const o=new Float32Array(rt.length*3),turn=new Map(),still=f>=NG&&f<NX;rt.forEach((k,j)=>{const A=an[j];let t=turn.get(A);
@@ -1586,7 +1595,7 @@ function makeRunner0(i){const g=new THREE.Group();
   mesh.material.userData.bz={value:blazeW};
   {const up=.27+(hash(NAMES[i]+'hd')-.5)*.22,sT=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);},fix=(x,y,z)=>{let dy=0,dz=0;
     /* the croup falls away to a low-set tail, and the tail streams a little downward */
-    if(z<-50&&y>96){const w=sT(-38,-98,z)*sT(84,132,y);dy-=10*w;if(z<-88)dy-=(-88-z)*.2*sT(-88,-104,z)*sT(100,112,y);}
+    if(z<-50&&y>96){const w=sT(-38,-98,z)*sT(84,132,y);dy-=2.5*w;if(z<-88)dy-=(-88-z)*0.08*sT(-88,-104,z)*sT(100,112,y);}
     /* galloping, the face is carried out in front rather than tucked in; ears a size larger */
     const w=sT(78,99,z)*sT(100,112,y);if(w>0){let Y=y,Z=z;if(Y>177){Y+=(Y-177)*.28;}const a=up*w,c=Math.cos(a),s=Math.sin(a),py=Y-166,pz=Z-97;dy+=166+py*c+pz*s-y;dz+=97+pz*c-py*s-z;}
     return [dy,dz];};
@@ -2338,7 +2347,7 @@ function greyCoat(ge,c0){const pa=ge.attributes.position,col=new Float32Array(pa
   ge.setAttribute('color',new THREE.BufferAttribute(col,4));}
 /* head carriage, and the 'rest' place of every point that the coat and the hair are drawn by (see makeRunner0) */
 function headSet(mesh,up){const sT=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t);},co=Math.cos,si=Math.sin,done=new Set(),ap=g=>{if(done.has(g))return;done.add(g);const P=g.attributes.position;g.setAttribute('rest',new THREE.BufferAttribute(P.array.slice(),3));
-    for(let k=0;k<P.count;k++){const y=P.getY(k),z=P.getZ(k);let dy=0,dz=0;if(z<-50&&y>96){const w=sT(-38,-98,z)*sT(84,132,y);dy-=10*w;if(z<-88)dy-=(-88-z)*.2*sT(-88,-104,z)*sT(100,112,y);}const w=sT(78,99,z)*sT(100,112,y);if(w>0){const Y=y>177?y+(y-177)*.28:y,a=up*w,c=co(a),s=si(a),py=Y-166,pz=z-97;dy+=166+py*c+pz*s-y;dz+=97+pz*c-py*s-z;}P.setY(k,y+dy);P.setZ(k,z+dz);}P.needsUpdate=true;};
+    for(let k=0;k<P.count;k++){const y=P.getY(k),z=P.getZ(k);let dy=0,dz=0;if(z<-50&&y>96){const w=sT(-38,-98,z)*sT(84,132,y);dy-=2.5*w;if(z<-88)dy-=(-88-z)*0.08*sT(-88,-104,z)*sT(100,112,y);}const w=sT(78,99,z)*sT(100,112,y);if(w>0){const Y=y>177?y+(y-177)*.28:y,a=up*w,c=co(a),s=si(a),py=Y-166,pz=z-97;dy+=166+py*c+pz*s-y;dz+=97+pz*c-py*s-z;}P.setY(k,y+dy);P.setZ(k,z+dz);}P.needsUpdate=true;};
   ap(mesh.geometry);mesh.children.forEach(o=>{if(o.isMesh&&o.geometry.morphAttributes.position)ap(o.geometry);});}
 function ponyStep(dt){PONIES.forEach(p=>{const t=PRE.t-p.off*.2;const sp=t<11?1.45:Math.min(9.5,1.45+(t-11)*2.4);p.cd+=sp*dt;const a=pathAt(FIN-246+p.cd,p.lane),b=pathAt(FIN-246+p.cd+.5,p.lane);p.g.position.set(a.x,0,a.z);p.g.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
   if(t<11)walkBy(p,dt*1.45);else{p.act.timeScale=1.8;p.mixer.update(dt);}p.g.visible=p.cd<400;if(p.g.visible)ponySeat(p,t);});}
