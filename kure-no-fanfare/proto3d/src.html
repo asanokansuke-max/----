@@ -1231,7 +1231,8 @@ function armTo(a,H,px,py,pz){const {L1,L2}=RS,d=_q1.subVectors(H,a.S),l=Math.min
   const u=_q3.copy(d).multiplyScalar(c).addScaledVector(p,s);a.U.position.copy(a.S);a.U.quaternion.setFromUnitVectors(_UP,u);const e=_q4.copy(a.S).addScaledVector(u,L1),w=_q5.copy(a.S).addScaledVector(d,l).sub(e).normalize();a.F.position.copy(e);a.F.quaternion.setFromUnitVectors(_UP,w);a.hw.copy(e).addScaledVector(w,L2);}
 const _ptN=new THREE.Vector3(),_ptQ=new THREE.Quaternion(),_tg=new THREE.Vector3(),_sd=new THREE.Vector3(),_wd=new THREE.Vector3();
 /* what the winning rider does with his right hand, by the clock: [what, from, to] ('up' a raised fist, 'wave' to the stand, 'pat' the horse's neck); between them both hands are on the reins */
-const GOALG=[['up',.45,2.2],['pat',4.3,6.4]],LAPG=[['wave',1.6,3.9],['pat',7.3,9.2]],CERG=[['wave',1.3,3.5],['pat',5.6,7.7],['up',9.2,10.6]];
+const GOALG=[['up',.45,2.2],['pat',4.3,6.4]],LAPG=[['up',1.7,3.7],['pat',7.3,9.2]],CERG=[['up',1.3,3.3],['pat',6,8.1]];
+const inU=(U,x,y,z,o)=>o.set(x,y,z).applyQuaternion(_ptQ.copy(U.quaternion).invert());
 function gesture(r,L,t){const g=r.gs||(r.gs={up:0,pat:0,m:''});g.up=g.pat=0;g.m='';for(const [m,a,b] of L){const w=sm(a,a+.45,t)*(1-sm(b,b+.6,t));if(m==='pat')g.pat=Math.max(g.pat,w);else g.up=Math.max(g.up,w);if(t>a+(m==='pat'?.2:0)&&t<b){g.m=m;g.t=t-a;}}
   r.fist.visible=g.m==='up'||g.m==='wave';r.pat=g.m==='pat';return g;}
 function riderPose(r){const J=r.J,U=r.UP;if(!J.visible)return;const rx=U.rotation.x,sp=r.spd||0,ph=gph(r),dv=r.drv||0,now=TS,dt=Math.min(.1,Math.max(0,now-(r.pT??now)));r.pT=now;
@@ -1243,10 +1244,13 @@ function riderPose(r){const J=r.J,U=r.UP;if(!J.visible)return;const rx=U.rotatio
     pit=Math.min(.7,pit);r.HD.rotation.order='YXZ';r.HD.rotation.x=pit*(1-up)+up*(.06+slow*.05)-rx*.9;r.HD.rotation.y=(HP.y+gl*(HP.gy||0)+slow*.03)*(1-up*.6)+U.rotation.y*.5;r.HD.rotation.z=HP.z+gl*(HP.gy||0)*-.12+Math.sin(ph*.5)*.015*sp;
     /* mouth: set, parted with effort, or shouting the horse home */
     const e=r.fist.visible?(Math.sin(now*1.3+HP.f)>-.5?2:1):((HP.e+Math.floor(now*.45+HP.f)*.618)%1)<.42-.3*dv?0:((HP.e+Math.floor(now*.45+HP.f)*.382)%1)<.93-.4*dv?1:2;if(e!==r.ex){r.ex=e;r.faceM.userData.lod.g=r.FACES[e];r.near=null;}}
-  const mode=r.fist.visible?2:r.whipArm.visible?1:0,k=1-Math.exp(-dt*(mode===1?26:mode===2?7:r.pat?8:r.won&&r.gs?5:11));
+  const mode=r.fist.visible?2:r.whipArm.visible?1:0,k=1-Math.exp(-dt*(mode===1?26:mode===2?11:r.pat?8:r.won&&r.gs?5:11));
   r.arms.forEach((a,i)=>{const s=a.sd;/* the hands go with the horse's head, further in the drive */
     let px=s*.5,py=-1,pz=-.1;_tg.set(s*RS.H[0],RS.H[1]+HP.hy-Math.sin(ph+2.2)*(.018+.012*dv)*sp,RS.H[2]+HP.hz+Math.sin(ph+2.2)*(.034+.05*dv)*sp);if(rx<-.05){const q=Math.min(1,-rx/.5);_tg.y-=.1*q;_tg.z+=.0*q;}_sd.set(-.5,.3,-.85);
-    if(i===1&&mode===2){const p=(r.fist.rotation.x-.08)*1.1;_tg.set(a.S.x-.12-(r.fist.rotation.z+.1)*.55,a.S.y+.235+p*.14,a.S.z+.215-p*.12);px=-1;py=-.15;pz=.1;_sd.set(-.55,.55,-.6);}
+    /* sitting up, the rein hands come back to the withers and stay low, elbows by the ribs */
+    if(r.won&&rx<-.05){const q=Math.min(1,-rx/.45),H=RS.HIP;inU(U,s*.075-H[0],1.455-H[1]+Math.sin(ph)*.01*sp,.235-H[2],_ptN);_ptN.x+=H[0];_ptN.y+=H[1];_ptN.z+=H[2];_tg.lerp(_ptN,q);inU(U,s*.7,-.6,-.5,_ptN);px+=(_ptN.x-px)*q;py+=(_ptN.y-py)*q;pz+=(_ptN.z-pz)*q;}
+    if(i===1&&mode===2){/* the whole arm thrown up and a little out and forward, the elbow all but straight; fx: 0 drawn back - 1 full stretch */
+      const e=Math.min(1,Math.max(0,r.fx??1)),l=.27+.153*e;inU(U,-.42+.16*e,.8+.15*e,.2+.06*e,_ptN).normalize();_tg.set(a.S.x+_ptN.x*l,a.S.y+_ptN.y*l,a.S.z+_ptN.z*l);inU(U,-.85,-.35,.35,_ptN);px=_ptN.x;py=_ptN.y;pz=_ptN.z;inU(U,-.2,.62,-.72,_sd);}
     else if(i===1&&r.pat){/* down the side of the neck in front of the withers, in light claps */const n=morphedVertex(r,r.nk[3],_ptN),c=Math.max(0,Math.sin(r.gs.t*8.2));n.x-=.03+.05*c;n.y-=.03;n.z-=.05;
       n.sub(r.JW.position).divide(r.JW.scale).sub(J.position).sub(U.position).applyQuaternion(_ptQ.copy(U.quaternion).invert()).add(U.children[0].userData.pv);_tg.copy(n);px=-.9;py=.1;pz=-.4;_sd.set(-.5,.2,-.85);}
     else if(i===1&&mode===1){const w=Math.max(0,Math.min(1,(r.whipArm.rotation.x+.9)/1.7));_tg.set(a.S.x-.27+.1*w,a.S.y+.1-.24*w,a.S.z+.0-.24*w);px=-.7;py=.5-.3*w;pz=.1;_sd.set(-.5+.35*w,.75-1.25*w,-.45-.5*w);}
@@ -2636,7 +2640,8 @@ let DTS=1/60,DONE=false;const MSHOT={done:false,cam:null};function frame(ts){con
       r.whipArm.visible=on;if(!r.won){[a.up,a.lo,a.el,a.hd,a.cu].forEach(m=>m.visible=!on);r.whip.visible=!on;}}
     if(r.won){/* the winner's salute: the rider sits up, turns toward the stand and raises the arm on that side, punching the air */
       const t=SIMT-TT*1.004,k=sm(0,1.1,t),side=Math.sin(r.g.rotation.y)>0?1:-1,g=gesture(r,GOALG,t),pump=g.m==='up'?Math.max(0,Math.sin(g.t*7.1-1.2)):0;
-      r.J.rotation.x=-(.3+.2*g.up-.3*g.pat)*k+Math.sin(gph(r))*.03;r.J.rotation.y=side*.45*g.up;r.fist.rotation.x=.08+pump*.16;r.fist.rotation.z=-.1;}
+      /* he stands up in the irons, chest open, and punches twice */r.fx=g.m==='up'?1-.75*Math.max(0,Math.sin(g.t*7.4-1.9))*(g.t<1.15?1:0):1;
+      r.J.rotation.x=-(.36+(.4+.07*r.fx)*g.up-.3*g.pat)*k+Math.sin(gph(r))*.025;r.J.rotation.y=side*.3*g.up;r.J.rotation.z=side*.06*g.up;r.J.position.y+=.035*g.up*k;}
     else if(r.J.rotation.y)r.J.rotation.y=0;
     r.cloths.forEach(cl=>{if(cl.u){cl.u.value.set(sp,TS,r.ph);return;}const pa=cl.geo.attributes.position,b=cl.base;for(let k=0;k<pa.count;k++){const w=cl.hang[k];if(!w)continue;const x=b[k*3],z=b[k*3+2],sw=w*w*(.045*sp*Math.sin(TS*9+r.ph+z*5)+.012*Math.sin(TS*3.1+z*9));pa.setX(k,x+Math.sign(x)*Math.abs(sw)*.8);pa.setZ(k,z-sw*.6);}pa.needsUpdate=true;});});
   RUN.forEach(tackFollow);breathStep(DTS*FFWD);
@@ -2767,9 +2772,8 @@ const _ec=new THREE.Color();
 function epiPose(r,dt){if(r!==EPI.w){r.g.visible=false;return;}const t=EPI.t,inf=r.mesh.morphTargetInfluences,bob=Math.sin(TS*9);
   if(!EPI.cer){const p=pathAt(FIN-46+t*5.2,20),q=pathAt(FIN-45+t*5.2,20);r.g.position.set(p.x,0,p.z);r.g.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);r.spd=.55;r.act.timeScale=1.55;r.mixer.update(dt);walkify(r,.8);r.J.position.y=-.1+bob*.012;r.J.rotation.x=-.42+bob*.02;}
   else{r.spd=0;standPose(r);handlerWalk(r,dt,0);r.J.position.y=-.1;r.J.rotation.x=-.5+Math.sin(t*1.6)*.01;}
-  r.whipArm.visible=false;const g=EPI.cer?gesture(r,CERG,t-EPI.L1):gesture(r,LAPG,t);r.J.rotation.x+=-.12*g.up+(EPI.cer?.42:.36)*g.pat;
-  /* a wave goes from side to side, slowly; a raised fist is held */
-  const wv=g.m==='wave'?Math.sin(g.t*5.2):0;r.fist.rotation.x=g.m==='wave'?.16:.1+.12*Math.max(0,Math.sin((g.t||0)*3));r.fist.rotation.z=-.1+wv*.13;
+  r.whipArm.visible=false;const g=EPI.cer?gesture(r,CERG,t-EPI.L1):gesture(r,LAPG,t);r.J.rotation.x+=-(EPI.cer?.32:.38)*g.up+(EPI.cer?.42:.36)*g.pat;r.J.position.y+=.03*g.up;r.J.rotation.z=.05*g.up;
+  /* on the lap and at the ceremony the arm is held high, breathing a little */r.fx=.93+.07*Math.sin((g.t||0)*3.2);
 }
 function epiCam(){const t=EPI.t,p=EPI.w.g.position;if(!curCam)curCam={t:new THREE.Vector3()};let fov;
   if(!EPI.cer){const u=t/EPI.L1;if(u<.55){cam.position.set(p.x+5.2-t*.35,1.25,p.z+7.4);curCam.t.set(p.x+.4,2.15,p.z-1);fov=36;}
