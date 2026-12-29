@@ -95,7 +95,7 @@ function r3dSound(d){if(!SND.on)return;const R=R3D;if(!SND.ac)sndInit();if(!SND.
 function r3dState(d){if(!R3D)return;if(d.rem!=null)R3D.rem=d.rem;try{r3dSound(d);}catch(e){}const pos=document.getElementById('r3dpos'),bar=document.getElementById('r3dbar'),ph=document.getElementById('r3dph'),rem=document.getElementById('r3drem'),D=R3D.RC.race.dist;
   if(pos&&d.me)pos.innerHTML=`${d.phase==='race'||d.phase==='after'?d.me.pos:'—'}<small>番手 / ${d.n}頭</small>`;
   if(bar)bar.style.width=(d.phase==='race'?(1-d.rem/D)*100:d.phase==='after'?100:0)+'%';
-  if(ph)ph.textContent={race:'レース中',gate:'ゲートイン完了',after:'ゴール',load:'ゲートイン',canter:'返し馬',starter:'ファンファーレ'}[d.phase]||'発走前';
+  if(ph)ph.textContent={race:'レース中',gate:'ゲートイン完了',after:'ゴール',load:'ゲートイン',canter:'返し馬',starter:d.fan?'ファンファーレ':'スターター登場'}[d.phase]||'発走前';
   {const cb=document.getElementById('r3dcheer');if(cb){const on=d.phase==='race'&&d.rem<600;if(on!==!cb.disabled){cb.disabled=!on;cb.textContent=on?'行けー！！':d.phase==='after'?'ゴール！':'直線で応援できます';}}}
   if(rem)rem.textContent=d.phase==='race'?`残り ${d.rem}m`:d.phase==='after'?'確定待ち':`${D}m`;}
 /* the 3D commentary is read aloud with the device's Japanese voice (same queue as the 2D race) */
