@@ -62,7 +62,11 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 /* ---------- renderer / scene ---------- */
 const cv=document.getElementById('cv');
 const R3=new THREE.WebGLRenderer({canvas:cv,antialias:/[?&]post=0/.test(location.search),stencil:false,powerPreference:'high-performance'});
-R3.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+R3.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+const CVALL=[];{const ce=document.createElement.bind(document);document.createElement=(n,...a)=>{const e=ce(n,...a);if(n==='canvas')CVALL.push(new WeakRef(e));return e;};}
+let GONE=false;function freeAll(){if(GONE)return;GONE=true;try{R3.setAnimationLoop(null);R3.dispose();R3.forceContextLoss();}catch(e){}for(const r of CVALL){const c=r.deref();if(c)c.width=c.height=0;}cv.width=cv.height=0;}
+addEventListener('pagehide',e=>{if(!e.persisted)freeAll();});
+cv.addEventListener('webglcontextlost',e=>{if(GONE)return;e.preventDefault();GONE=true;try{parent.postMessage({type:'race3d-lost'},'*');}catch(_){}});R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
 R3.outputColorSpace=THREE.SRGBColorSpace;R3.toneMapping=THREE.CustomToneMapping;R3.toneMappingExposure=1.22;
 /* the picture's tone: straight in the darks and middle, a long soft knee, and strong colours paling a little as they get bright */
 THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure;float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,.93-.16*smoothstep(.35,2.,l));
@@ -1414,7 +1418,7 @@ function skinLegs(g,kind){const P=g.attributes.position,SI=[],SW=[],sq=(v,a,b)=>
 const GMEM=(()=>{try{if(!IN||parent===window||!parent.document)return null;return parent.__R3GEO||(parent.__R3GEO=new parent.Map());}catch(e){return null;}})();
 function sdfGeo(f,lo,hi,c,uvf,colf){if(!GMEM)return sdfGeo0(f,lo,hi,c,uvf,colf);let k=[lo,hi,c,!!uvf,!!colf].join();{const S=[.13,.37,.5,.68,.91],q=v=>Array.isArray(v)?v.map(x=>x.toFixed(5)).join():v.toFixed(6);for(const a of S)for(const b of S)for(const d of S){const p=[lo[0]+(hi[0]-lo[0])*a,lo[1]+(hi[1]-lo[1])*b,lo[2]+(hi[2]-lo[2])*d];k+=';'+q(f(...p));if(a===.68&&b===.5){if(uvf)k+=q(uvf(...p));if(colf)k+=q(colf(...p));}}}
   const NM=['position','normal','uv','color'],m=GMEM.get(k);if(m){const g=new THREE.BufferGeometry();m.a.forEach(([n,z,v])=>g.setAttribute(n,new THREE.BufferAttribute(new Float32Array(v),z)));g.setIndex(new THREE.BufferAttribute(m.i.BYTES_PER_ELEMENT===4?new Uint32Array(m.i):new Uint16Array(m.i),1));return g;}
-  const g=sdfGeo0(f,lo,hi,c,uvf,colf);try{const I=g.index.array;GMEM.set(k,{a:NM.filter(n=>g.attributes[n]).map(n=>[n,g.attributes[n].itemSize,new parent.Float32Array(g.attributes[n].array)]),i:I.BYTES_PER_ELEMENT===4?new parent.Uint32Array(I):new parent.Uint16Array(I)});}catch(e){}return g;}
+  const g=sdfGeo0(f,lo,hi,c,uvf,colf);try{const I=g.index.array;const m=new parent.Object(),A=new parent.Array();for(const n of NM)if(g.attributes[n]){const r=new parent.Array();r.push(n,g.attributes[n].itemSize,new parent.Float32Array(g.attributes[n].array));A.push(r);}m.a=A;m.i=I.BYTES_PER_ELEMENT===4?new parent.Uint32Array(I):new parent.Uint16Array(I);GMEM.set(k,m);}catch(e){}return g;}
 function sdfGeo0(f,lo,hi,c,uvf,colf){/* room to close the surface at the edge of the box */lo=lo.map(v=>v-c*2);hi=hi.map(v=>v+c*2);const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/c)+1),N=(i,j,k)=>i+n[0]*(j+n[1]*k),v=new Float32Array(n[0]*n[1]*n[2]),id=new Int32Array(v.length).fill(-1),P=[],Nn=[],ix=[];
   for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++)v[N(i,j,k)]=f(lo[0]+i*c,lo[1]+j*c,lo[2]+k*c);
   const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],e=c*.35;
