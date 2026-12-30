@@ -15,13 +15,13 @@ function wkCan(h){const w=h&&h.work&&h.work[0];return !!(w&&w.t===S.t-1&&h.workS
 function wkDoc(h,margin){const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#888888',sk=h.silks||S.silks||{a:'#1f3a8a',b:'#f2b705',p:''};
   const fld=[{no:1,name:h.name,a:hex(sk.a),b:hex(sk.b),p:sk.p||'',coat:h.coat||'鹿毛',used:'先行',j:'',bl:h.blaze!=null?!!h.blaze:null,mg:'',gapL:0,odds:5,mine:true},
              {no:2,name:'僚馬',a:'#3a3f4a',b:'#e9e6dc',p:'',coat:h.coat==='鹿毛'?'黒鹿毛':'鹿毛',used:'先行',j:'',bl:null,mg:'',gapL:0,odds:5,mine:false}];
-  const inp={course:'tokyo',dist:1600,surf:'ダ',going:'良',grade:'',race:'',tod:'',title:'',mon:M(S.t),field:fld,mode:'work',warmed:true,work:{margin}};
+  const inp={course:'tokyo',dist:1600,surf:'ダ',going:'良',grade:'',race:'',tod:'',title:'',mon:M(S.t),field:fld,mode:'work',warmed:true,work:{margin,track:wkTrack(h)}};
   return R3D_HTML.replace('<script type="importmap">','<script>window.RACE_IN='+JSON.stringify(inp).replace(/</g,'\\u003c')+';<\/script><script type="importmap">');}
 let WK=null;
 ACT.wkOpen=d=>{const h=HZ(+d.hid);if(!wkCan(h))return;const w=h.work[0],q=wkTruth(h),margin=Math.max(-2.2,Math.min(2.2,q+randn()*.45));
   WK={hid:h.id,q,margin,t:w.t,done:false};h.workSeen=w.t;
   const el=document.createElement('div');el.id='wk3d';el.setAttribute('role','dialog');el.setAttribute('aria-label',h.name+'の追い切り');
-  el.innerHTML=`<div class="wk-hd"><span class="wk-tag">追い切り</span><b>${esc(h.name)}</b><small>併せ馬・${esc(w.int)}</small><button class="wk-x" data-wk="skip" aria-label="閉じる">×</button></div>
+  el.innerHTML=`<div class="wk-hd"><span class="wk-tag">追い切り</span><b>${esc(h.name)}</b><small>${wkName(h)}・併せ馬・${esc(w.int)}</small><button class="wk-x" data-wk="skip" aria-label="閉じる">×</button></div>
    <div class="wk-vid"><div class="wk-prep"><i></i>調教コースへ…</div></div>
    <div class="wk-side"><p class="wk-lead">手前が${esc(h.name)}、奥が僚馬。<br>少し後ろから追いかけて、最後の直線で並びかける。<br><b>動きをよく見ておこう。</b>あとで印象を聞かれる。</p>
    <div class="wk-ctl"><button class="btn" data-wk="skip">見ないで時計だけ見る</button></div></div>`;

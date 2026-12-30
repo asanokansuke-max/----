@@ -11,7 +11,7 @@ function visitDoc(h){const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#888888',fd=v
   const f=(no,name,coat,mine,bl)=>({no,name,a:'#22324e',b:'#22324e',p:'',coat,used:'先行',j:'',bl,mg:'',gapL:0,odds:5,mine});
   const dam=h.status==='当歳'&&h.dam!=null&&HZ(h.dam),mate=dam&&dam.coat||['鹿毛','栗毛','黒鹿毛','芦毛'].filter(c=>c!==h.coat)[(h.id||0)%3];
   const size={当歳:.8,'1歳':1.04,育成:1.16}[h.status]||1.27,me={suit:S.part===2?'#39465c':'#4a4f58',hair:S.part===2?'#1e1916':'#3a3431'};
-  const inp={course:'sapporo',dist:1700,surf:'ダ',going:'良',grade:'',race:'',tod:'',title:'',mon:M(S.t),field:[f(1,h.name,h.coat||'鹿毛',true,h.blaze!=null?!!h.blaze:null),f(2,'',mate,false,null)],mode:'visit',warmed:true,visit:{place:fd?'field':'stable',size,bond:h.bond||0,me,mare:h.status==='当歳'?1:0}};
+  const inp={course:'sapporo',dist:1700,surf:'ダ',going:'良',grade:'',race:'',tod:'',title:'',mon:M(S.t),field:[f(1,h.name,h.coat||'鹿毛',true,h.blaze!=null?!!h.blaze:null),f(2,'',mate,false,null)],mode:'visit',warmed:true,visit:{track:wkTrack(h),place:fd?'field':'stable',size,bond:h.bond||0,me,mare:h.status==='当歳'?1:0}};
   return R3D_HTML.replace('<script type="importmap">','<script>window.RACE_IN='+JSON.stringify(inp).replace(/</g,'\\u003c')+';<\/script><script type="importmap">');}
 function vsPost(m){if(!VS)return;if(!VS.ready){if(m.cmd!=='home')VS.q=m;return;}try{VS.f.contentWindow.postMessage({type:'visit',...m},'*');}catch(e){}}
 function vsClose(){if(!VS)return;clearTimeout(VS.to);VS.el.remove();VS=null;}
@@ -31,9 +31,9 @@ function vsSide(){if(!VS)return;const h=HZ(VS.hid),s=VS.el.querySelector('.vs-si
    <div class="vs-foot">${h.status==='現役'?`<button class="btn" data-act="workWatch" data-hid="${h.id}">追い切りを見る</button>`:''}<button class="btn pri" data-act="touchEnd">戻る</button></div>`;}
 function vsWork(h){const M0=S.month.wkw||(S.month.wkw={});return M0[h.id]||(M0[h.id]=workout(h,(S.month.orders[h.id]||{}).int||'普通'));}
 function vsWorkSide(h,s){const w=vsWork(h),tr=P(h.trainer),od=S.month.orders[h.id],can=od&&od.type==='train'&&h.mode!=='omakase';
-  if(!VS.wdone){s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　追い切り</small></div><div class="vs-clock"><b class="num" id="vsclk">0.0</b><small>秒</small></div><p class="vs-lead">単走。ゴール前で、乗り手が軽く追う。</p><div class="vs-foot"><button class="btn" data-act="vsSkip">時計だけ見る</button></div>`;return;}
+  if(!VS.wdone){s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　${wkName(h)}の追い切り</small></div><div class="vs-clock"><b class="num" id="vsclk">0.0</b><small>秒</small></div><p class="vs-lead">単走。ゴール前で、乗り手が軽く追う。</p><div class="vs-foot"><button class="btn" data-act="vsSkip">時計だけ見る</button></div>`;return;}
   const c=+w.t4<52.5?'動きは文句なし。仕上がってきた':+w.t4<54.5?'まずまず。もう一段上がってくれれば':'まだ物足りない。次も強めにやる';
-  s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　追い切り</small></div><div class="vs-res"><span><small>4F</small><b class="num">${w.t4}</b></span><span><small>ラスト1F</small><b class="num">${w.t1}</b></span></div>
+  s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　${wkName(h)}の追い切り</small></div><div class="vs-res"><span><small>4F</small><b class="num">${w.t4}</b></span><span><small>ラスト1F</small><b class="num">${w.t1}</b></span></div>
    <div class="vs-log"><p class="line">${esc(tr?tr.n:'調教師')}：「${c}」</p></div>
    ${can?`<div class="vs-ask">今月の調教は、どうしてもらう？</div><div class="vs-acts">${[['軽め','軽めで'],['普通','今のまま'],['強め','強めに']].map(([k,l])=>`<button class="btn${(od.int||'普通')===k?' on':''}" aria-pressed="${(od.int||'普通')===k}" data-act="vsInt" data-int="${k}">${l}</button>`).join('')}</div><div class="vs-left">強めは伸びるが、疲れやすい</div>`:''}
    <div class="vs-foot"><button class="btn" data-act="vsAgain">もう一度見る</button><button class="btn pri" data-act="vsBack">馬のところへ戻る</button></div>`;}

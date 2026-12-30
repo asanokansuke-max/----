@@ -32,7 +32,7 @@ function showPaddock(){
    <div class="bc"><canvas id="pdk" aria-label="パドックの様子"></canvas></div>
    <div class="padcast" id="padcast" aria-live="polite"></div>
    ${my.map(f=>{const bw=bodyWeight(f);return `<div class="panel padme"><div class="row">${horseSVG(f.h,40)}<b>${esc(f.name)}</b><span class="chip">${f.pop}番人気</span><span class="chip num">${bw.w}kg（${bw.d>=0?'+':''}${bw.d}）</span></div>
-     <div class="comment">${avatar(f.h.trainer,22)} ${esc(P(f.h.trainer).n)}：${esc(V(TV(f.h.trainer),'pad',{i:f.h.cond>=4?0:f.h.cond<=2?2:1}))}</div>${f.h.bond>=60?`<div class="muted" style="font-size:13px">周回しながら、${esc(f.name)}がこちらを見つけて首を振った。</div>`:''}</div>`;}).join('')}
+     <div class="comment">${avatar(f.h.trainer,22)} ${esc(P(f.h.trainer).n)}：${esc(V(TV(f.h.trainer),'pad',{i:(q=>q>=.9?0:q<=-.6?2:1)(padOf(f).q)}))}</div>${f.h.bond>=60?`<div class="muted" style="font-size:13px">周回しながら、${esc(f.name)}がこちらを見つけて首を振った。</div>`:''}</div>`;}).join('')}
    <details class="more"><summary>出馬表・オッズ（${RC.field.length}頭）</summary><div class="tbl-wrap"><table><thead><tr><th>馬番</th><th>馬名</th><th>馬体重</th><th>騎手</th><th class="r">単勝</th><th class="r">人気</th></tr></thead><tbody>${rows}</tbody></table></div></details>
    <div class="row"><button class="btn pri" data-act="tomare" id="tomare">止まーれ（騎乗命令）</button></div>`,{wide:true,lock:true});
   PDK={notes,ni:0,nt:0,mount:0};paddockAnim();

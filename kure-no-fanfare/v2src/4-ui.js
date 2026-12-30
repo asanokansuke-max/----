@@ -111,7 +111,7 @@ function knownText(h){
 }
 function workText(h){
   if(!h.work.length)return '<span class="muted">まだ追い切りの記録がない</span>';
-  return h.work.slice(0,3).map((w,i)=>`<span class="${i?'muted':''}">${i?'':'<b>'}坂路 <span class="num">${w.t4}</span>－<span class="num">${w.t1}</span>${i?'':'</b>'}（${w.int}）</span>`).join('　');
+  return h.work.slice(0,3).map((w,i)=>`<span class="${i?'muted':''}">${i?'':'<b>'}${wkName(h)} <span class="num">${w.t4}</span>－<span class="num">${w.t1}</span>${i?'':'</b>'}（${w.int}）</span>`).join('　');
 }
 function orderBox(h,omk){
   const o=S.month.orders[h.id];if(!o)return '';
