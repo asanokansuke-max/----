@@ -63,7 +63,7 @@ addEventListener('message',e=>{const d=e.data||{};if(!['race3d-mine','race3d-pho
   if(d.type==='race3d-mine'){RC.mineShot=d.img;RC.mineWon=d.won;if(UI.race===RC)rcPlaceShot(RC);}
   if(d.type==='race3d-photo'){RC.photoShot=d.img;RC.photoBaked=!!d.baked;const cv=document.getElementById('pfcv');if(cv&&UI.race===RC)pfPlace(RC);}
   if(d.type==='race3d-photoerr'){console.error('photo 3D failed:',d.msg);}
-  if(d.type==='race3d-shotdone'){const f=document.getElementById('shotif');if(f)setTimeout(()=>f.remove(),300);UI.shotRC=null;}});
+  if(d.type==='race3d-shotdone')setTimeout(k3ShotDone,0);});
 showResult=(o=>function(){const RC=UI.race;const r=o.apply(this,arguments);try{if(RC&&RC.order&&!RC.mineShot&&!RC.shotAsked&&!window.__noShot&&typeof R3D_HTML==='string'&&RC.order.some(f=>f.mine)){RC.shotAsked=1;
     const pic=document.querySelector('#sheet .rcard .pic');if(pic&&!pic.querySelector('.shotcap'))pic.insertAdjacentHTML('beforeend','<div class="shotcap">3Dでゴールの瞬間を再生中…</div>');mountShot(RC,pic);}
   else if(RC&&RC.mineShot)rcPlaceShot(RC);}catch(e){console.error('shot',e);}return r;})(showResult);

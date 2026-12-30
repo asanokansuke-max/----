@@ -251,7 +251,7 @@ ACT.kuchi=()=>{
      <div class="kwin"><span class="lb">優勝</span><span class="nm">${esc(h.name)}</span><small>騎手 ${esc(m.jname)}</small></div>
      <figure class="kprint"><div class="bc kuchi"><canvas id="kcv" aria-label="口取り写真"></canvas><div class="flash" id="kflash"></div></div>
       <figcaption>${esc(r.name)}${gtx&&/^G/.test(gtx)?`（${esc(gtx)}）`:''}　${esc(h.name)}<small>左から ${esc(names)}</small></figcaption></figure>
-     <p class="letter" id="ktxt">「はい、撮りまーす。目線こちらにお願いしまーす」\nカメラマンの声に、${esc(m.jname)}が馬上で手綱を握り直した。${h.bond>=60?`\n${esc(h.name)}が、あなたの肩に鼻先をすり寄せてくる。`:''}</p></div>
+     <p class="letter" id="ktxt">「はい、撮りまーす。目線こちらにお願いしまーす」\nカメラマンの声に、${esc(m.jname)}が馬の横に立ち、ゼッケンを胸の前に掲げた。${h.bond>=60?`\n${esc(h.name)}が、あなたの肩に鼻先をすり寄せてくる。`:''}</p></div>
    <div class="row"><button class="btn gold" data-act="shutter" id="shbtn">撮影する</button></div>`,{lock:true});
   const cv=$('#kcv'),c=cv.getContext('2d');const W=cv.clientWidth,H=Math.round(W*.66),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';c.scale(dpr,dpr);drawKuchi(c,W,H,{...photo,nocap:true});
   UI.kuchi=photo;};

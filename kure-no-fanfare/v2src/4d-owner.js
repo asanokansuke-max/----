@@ -138,7 +138,7 @@ ACT.kuchi=()=>{
   const photo={y:Y(S.t),m:M(S.t),race:RC.race.name,grade:RC.race.grade,g1:RC.race.grade==='G1',name:h.name,no:m.no,coat:h.coat,silks:m.silks,jname:m.jname,people:ppl,part:S.part};
   openModal(`<div class="from-line">${dstr(S.t)}　${esc(RC.race.course)}競馬場　ウィナーズサークル</div><h2>口取り式</h2>
    <div class="bc kuchi"><canvas id="kcv" aria-label="口取り写真"></canvas><div class="flash" id="kflash"></div></div>
-   <p class="letter" id="ktxt" style="font-size:14px">「はい、撮りまーす。目線こちらにお願いしまーす」\nカメラマンの声に、${esc(m.jname)}が馬上で手綱を握り直した。${h.bond>=60?`\n${esc(h.name)}が、あなたの肩に鼻先をすり寄せてくる。`:''}</p>
+   <p class="letter" id="ktxt" style="font-size:14px">「はい、撮りまーす。目線こちらにお願いしまーす」\nカメラマンの声に、${esc(m.jname)}が馬の横に立ち、ゼッケンを胸の前に掲げた。${h.bond>=60?`\n${esc(h.name)}が、あなたの肩に鼻先をすり寄せてくる。`:''}</p>
    <div class="row"><button class="btn gold" data-act="shutter" id="shbtn">撮影する</button></div>`,{lock:true});
   const cv=$('#kcv'),c=cv.getContext('2d');const W=cv.clientWidth,H=Math.round(W*.66),dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.height=H+'px';c.scale(dpr,dpr);drawKuchi(c,W,H,photo);
   UI.kuchi=photo;
