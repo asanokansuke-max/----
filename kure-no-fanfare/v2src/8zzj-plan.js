@@ -34,11 +34,8 @@ function planUI(){try{const RC=UI.race;if(!RC)return;RC.field.filter(f=>f.mine&&
     const lab=grp.previousElementSibling&&/作戦/.test(grp.previousElementSibling.textContent||'')&&(grp.previousElementSibling.textContent||'').length<6?grp.previousElementSibling:grp;lab.insertAdjacentHTML('beforebegin',planHTML(RC,f).replace('<div class="plan">',`<div class="plan" data-h="${f.h.id}">`));
     /* the jockey's pick is marked on the tactic buttons */
     const P0=planFor(RC,f);grp.querySelectorAll('label').forEach(l=>{const inp=l.querySelector('input');if(inp&&inp.value===P0.best&&!l.querySelector('.rec'))l.insertAdjacentHTML('beforeend','<span class="rec">おすすめ</span>');});
-    /* 仕掛けどころ */
-    const after=(grp.nextElementSibling&&grp.nextElementSibling.classList.contains('linebox'))?grp.nextElementSibling:grp;const seg=grp.classList.contains('seggroup');
-    const opts=[['','任せる'],['早め','早めに動く'],['ため','直線までためる']];
-    after.insertAdjacentHTML('afterend',`<div class="spbox"><div class="ctl-l">仕掛けどころ</div><div class="${grp.className}" role="radiogroup" aria-label="仕掛けどころ">${opts.map(([v,l],k)=>seg?`<label class="seg ${k===0?'on':''}"><input type="radio" name="spt-${f.h.id}" value="${v}" ${k===0?'checked':''}>${l}${v&&v===P0.spurt?'<span class="rec">おすすめ</span>':''}</label>`:`<label><input type="radio" name="spt-${f.h.id}" value="${v}" ${k===0?'checked':''}>${l}${v&&v===P0.spurt?'<span class="rec">おすすめ</span>':''}</label>`).join('')}</div></div>`);
-    const ng=document.querySelector(`input[name="spt-${f.h.id}"]`).closest('[role="radiogroup"]');if(seg)ng.addEventListener('change',()=>ng.querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked)));});}catch(e){console.error('planUI',e);}}
+    /* 仕掛けどころは、レースの中で決める（8zzzd-ride） */
+    });}catch(e){console.error('planUI',e);}}
 showWarmup=(o=>function(){const r=o.apply(this,arguments);setTimeout(planUI,20);setTimeout(planUI,650);return r;})(showWarmup);
 showPaddock=(o=>function(){const r=o.apply(this,arguments);setTimeout(planUI,20);setTimeout(planUI,650);return r;})(showPaddock);
 ACT.go=(o=>function(){try{const RC=UI.race;if(RC)RC.field.filter(f=>f.mine&&f.h).forEach(f=>{const el=document.querySelector(`input[name="spt-${f.h.id}"]:checked`);f.spurt=el&&el.value?el.value:null;});}catch(e){}return o.apply(this,arguments);})(ACT.go);
