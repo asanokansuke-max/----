@@ -1302,7 +1302,7 @@ function coatMat(grey,seed,tk,blaze){const m=new THREE.MeshStandardMaterial({ver
     /* where the sky cannot reach: under the belly, armpits and groin, the inner side of the legs, under the jaw */
     float ax=abs(rest.x),trunk=smoothstep(-92.,-78.,p.x)*smoothstep(74.,60.,p.x),low=1.-smoothstep(78.,104.,p.y),inn=smoothstep(.05,.8,-sign(rest.x)*n.x);
     float ao=1.-.42*trunk*low*smoothstep(-.9,.5,-n.y);ao*=1.-.5*inn*smoothstep(8.,82.,p.y)*(1.-smoothstep(98.,114.,p.y));ao*=1.-.32*(1.-smoothstep(2.,13.,ax))*(1.-smoothstep(70.,96.,p.y))*smoothstep(14.,60.,p.y);
-    ao*=1.-.3*smoothstep(.1,.9,-n.y)*smoothstep(108.,118.,p.y)*smoothstep(58.,72.,p.x);{vec2 a=(p-vec2(58.,136.))/vec2(26.,17.),b=(p-vec2(-42.,98.))/vec2(16.,14.),d=(p-vec2(22.,96.))/vec2(12.,14.);ao*=1.-.34*uSw*min(1.,exp(-dot(a,a))+.8*exp(-dot(b,b))+.8*exp(-dot(d,d)));}vHq=vec4(abs(n.x),ao,smoothstep(64.,92.,p.y)*smoothstep(-114.,-94.,p.x)*smoothstep(112.,58.,p.x)*(1.-.35*smoothstep(118.,134.,p.y)),smoothstep(80.,66.,p.y));}`);
+    ao*=1.-.3*smoothstep(.1,.9,-n.y)*smoothstep(108.,118.,p.y)*smoothstep(58.,72.,p.x);vHq=vec4(abs(n.x),ao,smoothstep(64.,92.,p.y)*smoothstep(-114.,-94.,p.x)*smoothstep(112.,58.,p.x)*(1.-.35*smoothstep(118.,134.,p.y)),smoothstep(80.,66.,p.y));}`);
   sh.uniforms.uSeed={value:seed};sh.uniforms.uEf=m.userData.ef;sh.uniforms.uSw=m.userData.sw;sh.uniforms.uGrey={value:grey};sh.uniforms.uTk={value:tk};sh.uniforms.uGi=GIRTH;sh.uniforms.uBz=m.userData.bz=m.userData.bz||{value:blaze||0};sh.uniforms.uCA=COATT.a;sh.uniforms.uCT=COATT.t;
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vHp;varying vec4 vHq,vHt,vLg;uniform float uSeed,uGrey,uBz;uniform sampler2D uCA,uCT;uniform float uSw;uniform vec2 uPd;vec4 cA,cT;float cW,hWet,hLat;${GL_TACK}${GL_HEAD}${GL_FRONT}`)
   .replace('#include <color_fragment>',`#include <color_fragment>
@@ -1313,22 +1313,28 @@ function coatMat(grey,seed,tk,blaze){const m=new THREE.MeshStandardMaterial({ver
     {/* white hair: vColor.a is how far inside the marking this is; the edge is ragged, hair by hair, and the skin shows pink at the nose */if(vColor.a>-7.){float e=vColor.a+(cT.b-.5)*3.2+(cA.b-.5)*9.;c=mix(c,mix(vec3(.53,.515,.48),vec3(.45,.30,.26),smoothstep(100.,112.,P.z)*smoothstep(112.,118.,P.y)*smoothstep(1.,5.,e)),smoothstep(-1.3,1.3,e));}}
     c*=1.+vec3(.12,.02,-.08)*(k-1.)*(1.-uGrey);
     headAt(P,normalize(cross(dFdx(P),dFdy(P))),uSw,cT.b,cT.a,c,k);frontAt(P,uSw,k);
-    /* sweat: dark and flat to the skin on the neck, the shoulder, behind the elbow and between the thighs; whipped white where rein, girth and thighs rub */
-    hWet=0.;hLat=0.;if(uPd.x>0.){float wn=cT.b*.6+cT.a*.4-.5+.16*sin(P.z*.21+uSeed*3.)+.12*sin(P.y*.27+uSeed);vec2 a=(P.zy-vec2(62.,134.))/vec2(30.,20.),b=(P.zy-vec2(30.,100.))/vec2(24.,20.),d=(P.zy-vec2(-62.,92.))/vec2(20.,18.),e=(P.zy-vec2(-20.,88.))/vec2(40.,9.);
-     float q=max(max(exp(-dot(a,a)),exp(-dot(b,b))),max(.9*exp(-dot(d,d)),.8*exp(-dot(e,e))));hWet=smoothstep(1.-.92*uPd.x,1.18-.92*uPd.x,q+wn*.6);
-     float l1=(P.y-138.-.1*(P.z-64.))/2.8,l2=(P.z-14.)/3.2,r1=exp(-l1*l1)*smoothstep(38.,50.,P.z)*smoothstep(96.,84.,P.z),r2=exp(-l2*l2)*smoothstep(118.,104.,P.y)*smoothstep(76.,86.,P.y),r3=exp(-dot(d*1.7,d*1.7))*smoothstep(12.,4.,abs(P.x));
-     float fm=cT.b*.5+cT.a*.5,br=smoothstep(.3,.75,texture2D(uCT,P.zy*vec2(.0043,.0071)+uSeed*.31).a);hLat=smoothstep(.45,1.,uPd.x)*smoothstep(.3,.62,max(max(r1*br,r2*br),r3)*(.25+1.2*fm));c*=1.-.66*hWet*(1.-hLat);c=mix(c,vec3(.74,.73,.68),hLat*.62);}
+    /* sweat: it has no outline. The coat goes a little deeper in colour and a lot shinier, lock by lock along the lie of the hair, and runs down from where it is wettest; a thin lather only where skin rubs */
+    hWet=0.;hLat=0.;{float s=max(uPd.x,.62*uSw);if(s>.02){
+     vec2 a=(P.zy-vec2(62.,136.))/vec2(36.,25.),b=(P.zy-vec2(34.,102.))/vec2(30.,27.),d=(P.zy-vec2(-62.,92.))/vec2(25.,24.),e=(P.zy-vec2(-14.,92.))/vec2(54.,15.);
+     float q=1.-(1.-exp(-dot(a,a)))*(1.-.95*exp(-dot(b,b)))*(1.-.85*exp(-dot(d,d)))*(1.-.7*exp(-dot(e,e))),lk=mix(cT.b,cA.b,cW)-.5;
+     float run=texture2D(uCT,vec2(P.z*.021+uSeed*.3,P.y*.0016)).a-.5;
+     hWet=smoothstep(1.-.95*s,1.75-.95*s,q+.8*run*(1.-q)+lk*.5*(1.-q*.6));
+     float l2=(P.z-14.)/2.2,r2=exp(-l2*l2)*smoothstep(112.,98.,P.y)*smoothstep(76.,86.,P.y),r3=exp(-dot(d*1.9,d*1.9))*smoothstep(10.,3.,abs(P.x));
+     hLat=smoothstep(.6,1.,uPd.x)*max(r2,r3)*smoothstep(.5,.85,cT.b*.5+cT.a*.5)*.5;
+     float g=dot(c,vec3(.3,.6,.1));c=mix(vec3(g),c,1.+.22*hWet)*(1.-(.64+.3*lk)*hWet);c=mix(max(c,0.),vec3(.66,.64,.59),hLat);}}
     diffuseColor.rgb=c*k*vHq.y;}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    {vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx),px=dFdx(vHp),py=dFdy(vHp);float dt=dot(sx,r1);vec2 ga=(cA.rg*2.-1.)*cW*vHt.w,gt=(cT.rg*2.-1.)*(1.-cW);
     vec2 dm=vec2(dot(ga,px.zy)+dot(gt,vec2(px.x,px.y-px.z)),dot(ga,py.zy)+dot(gt,vec2(py.x,py.y-py.z)))*.0135*(1.-max(tkM.x,tkM.z))*(1.-.8*hDry);normal=normalize((abs(dt)+1e-12)*normal-sign(dt)*(dm.x*r1+dm.y*r2));normal=bmp(normal,mix(hH,tkH,max(tkM.x,tkM.y))*tkF*(1.-.85*tkM.y));}`);
   if(!grey||grey<2)tackOn(sh);
-  sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_fragment>','roughnessFactor=mix(roughnessFactor,mix(.34,.9,hLat),max(hWet,hLat)*.85);\n#include <lights_physical_fragment>');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_fragment>','roughnessFactor=mix(roughnessFactor,mix(.3,.9,hLat),max(hWet,hLat)*.9);\n#include <lights_physical_fragment>');
   hairLight(sh,`hG=(1.+.75*uPd.y)*mix(.35+.5*cT.b,cA.a*1.25,cW)*vHq.y*(1.+.8*smoothstep(.16,.02,diffuseColor.r));{vec3 q=vHt.xyz+normal*((mix(cT.b,cA.b,cW)-.5)*.3);hT=q/max(length(q),.01);}{vec3 q=tkM;hK=max(q.x*.25,q.y*2.);hK*=mix(1.,.5,q.x);hG*=(1.-max(q.x,max(q.y,q.z)))*(1.-hDry*.85);hK=mix(hK,0.,hEye);}`);
   sh.fragmentShader=sh.fragmentShader.replace('#include <aomap_fragment>',`if(hEye>0.){vec2 g=hQ-vec2(-.15,.62);g=vec2(g.x*.8+g.y*.3,g.y*1.15-g.x*.2);float s=smoothstep(.29,.13,length(g)),b=smoothstep(.2,1.2,hQ.y)*smoothstep(2.2,.6,abs(hQ.x+.2));
      reflectedLight.indirectSpecular+=hEye*(uSH[0]+uSH[2]*.8)*RECIPROCAL_PI*(s*.8+b*.05);}
+   if(hWet>.01){vec3 wv=normalize(vViewPosition),wr=inverseTransformDirection(reflect(-wv,normal),viewMatrix);float f=1.-saturate(dot(normal,wv)),lk=mix(cT.b,cA.b,cW);
+     vec3 sk=max(uSH[0]+uSH[1]*wr.x*1.2+uSH[2]*wr.y*1.7+uSH[3]*wr.z*1.2,vec3(0.))*RECIPROCAL_PI;reflectedLight.indirectSpecular+=sk*hWet*(1.-hLat)*(.022+.34*f*f*f)*(.1+2.2*smoothstep(.45,.85,lk))*(1.-max(tkM.x,max(tkM.y,tkM.z)))*(1.-hDry);}
    #include <aomap_fragment>`);};
-  m.customProgramCacheKey=()=>'coat5'+dap;return m;}
+  m.customProgramCacheKey=()=>'coat6'+dap;return m;}
 /* mane, forelock and tail: locks of hair rooted in the body (they ride on the same stride) and streaming in the wind */
 const LOCKMAT=(()=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uT=UT;sh.uniforms.uW=UW;sh.uniforms.uCT=COATT.t;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aL;uniform float uT,uW;varying vec3 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=vec3(float(gl_VertexID&1),aL);')
    .replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\n{float w=aL.x*aL.x,p=aL.y+uT*13.;transformed+=vec3(sin(p-aL.x*2.6)*2.6,sin(p*.93+1.-aL.x*3.)*3.2,cos(p*.7)*1.6)*w*uW;}');;
