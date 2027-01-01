@@ -10,7 +10,7 @@ function kuchiMount(RC,photo){try{if(typeof R3D_HTML!=='string'||window.__noShot
   host.style.position='relative';host.classList.add('w3d');const f=document.createElement('iframe');f.id='kuchif';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;z-index:1;background:#0b120e;opacity:0;transition:opacity .5s';
   host.appendChild(f);host.insertAdjacentHTML('beforeend','<div class="kprep">3Dで撮影の準備中…</div>');f.srcdoc=doc;UI.kuchiWait=photo;
   /* no drawn picture meanwhile; if the 3D never comes up, the drawn one after all */
-  setTimeout(()=>{if(!UI.kuchiOk3d){host.classList.remove('w3d');}},15000);
+  setTimeout(()=>{if(!UI.kuchiOk3d){host.classList.remove('w3d');}},45000);
   setTimeout(()=>{const x=document.getElementById('kuchif');if(x)x.remove();document.querySelectorAll('.kprep').forEach(e=>e.remove());host.classList.remove('w3d');},60000);UI.kuchiOk3d=0;}catch(e){console.error('kuchi3d',e);}}
 addEventListener('message',e=>{const d=e.data||{};if(d.type!=='race3d-kuchiready')return;const f=document.getElementById('kuchif');if(!f||f.contentWindow!==e.source)return;UI.kuchiOk3d=1;f.style.opacity=1;document.querySelectorAll('.kprep').forEach(x=>x.textContent='撮影中…');});
 ACT.kuchi=(o=>function(){const r=o.apply(this,arguments);try{const RC=UI.race;if(RC&&UI.kuchi)kuchiMount(RC,UI.kuchi);}catch(e){}return r;})(ACT.kuchi);

@@ -11,7 +11,7 @@ function farmMount(){try{if(typeof R3D_HTML!=='string'||window.__noShot)return;c
   const f=document.createElement('iframe');f.id='farmif';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .6s;border-radius:12px';box.appendChild(f);f.srcdoc=farmDoc();
   /* no drawn picture in the meantime: a dusk-coloured frame says the field is coming; the grey waits for the 3D field */
   cv.style.visibility='hidden';box.insertAdjacentHTML('beforeend','<div class="fhwait">放牧地へ…</div>');FH.wait3d=true;
-  clearTimeout(FH.w3t);FH.w3t=setTimeout(()=>{if(!FH.ok3d){cv.style.visibility='';box.querySelectorAll('.fhwait').forEach(x=>x.remove());const x=document.getElementById('farmif');if(x)x.remove();FH.wait3d=false;if(FH.go)FH.go();}},12000);
+  clearTimeout(FH.w3t);FH.w3t=setTimeout(()=>{if(!FH.ok3d){cv.style.visibility='';box.querySelectorAll('.fhwait').forEach(x=>x.remove());const x=document.getElementById('farmif');if(x)x.remove();FH.wait3d=false;if(FH.go)FH.go();}},30000);
   }catch(e){console.error('farm3d',e);}}
 addEventListener('message',e=>{const d=e.data||{};if(d.type!=='race3d-farmready')return;const f=document.getElementById('farmif');if(!f||f.contentWindow!==e.source)return;FH.ok3d=1;f.style.opacity=1;document.querySelectorAll('.fhwait').forEach(x=>x.remove());FH.wait3d=false;if(FH.done)farmRun();else if(FH.go)setTimeout(()=>{if(FH.go)FH.go();},700);});
 function farmRun(){const f=document.getElementById('farmif');if(f)try{f.contentWindow.postMessage({type:'farm',cmd:'run'},'*');}catch(e){}}

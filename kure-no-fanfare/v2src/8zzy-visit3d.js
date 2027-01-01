@@ -13,13 +13,19 @@ function visitDoc(h){const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#888888',fd=v
   const size={当歳:.8,'1歳':1.04,育成:1.16}[h.status]||1.27,me={suit:S.part===2?'#39465c':'#4a4f58',hair:S.part===2?'#1e1916':'#3a3431'};
   const inp={course:'sapporo',dist:1700,surf:'ダ',going:'良',grade:'',race:'',tod:'',title:'',mon:M(S.t),field:[f(1,h.name,h.coat||'鹿毛',true,h.blaze!=null?!!h.blaze:null),f(2,'',mate,false,null)],mode:'visit',warmed:true,visit:{track:wkTrack(h),place:fd?'field':'stable',size,bond:h.bond||0,me,mare:h.status==='当歳'?1:0}};
   return R3D_HTML.replace('<script type="importmap">','<script>window.RACE_IN='+JSON.stringify(inp).replace(/</g,'\\u003c')+';<\/script><script type="importmap">');}
-function vsPost(m){if(!VS)return;if(!VS.ready){if(m.cmd!=='home')VS.q=m;return;}try{VS.f.contentWindow.postMessage({type:'visit',...m},'*');}catch(e){}}
+function vsPost(m){if(!VS)return;if(!VS.ready){VS.q=m.cmd==='home'?null:m;return;}try{VS.f.contentWindow.postMessage({type:'visit',...m},'*');}catch(e){}}
 function vsClose(){if(!VS)return;clearTimeout(VS.to);VS.el.remove();VS=null;}
-function vsOpen(h){vsClose();k3Free();const el=document.createElement('div');el.id='vs3d';el.setAttribute('role','dialog');el.setAttribute('aria-label',h.name+'に会いに行く');
-  el.innerHTML=`<div class="vs-vid"><div class="vs-prep"><i></i>${vsField(h)?'放牧地へ…':'厩舎へ…'}</div></div><div class="vs-side"></div>`;document.body.appendChild(el);
-  const f=document.createElement('iframe');f.id='vsif';f.tabIndex=-1;f.title=h.name;el.querySelector('.vs-vid').appendChild(f);VS={el,f,hid:h.id,ready:false,view:'visit'};
+function vsOpen(h,view,again){vsClose();k3Free();const el=document.createElement('div');el.id='vs3d';el.setAttribute('role','dialog');el.setAttribute('aria-label',h.name+'に会いに行く');
+  el.innerHTML=`<div class="vs-vid"><div class="vs-prep"><i></i>${view==='work'?'調教コースへ…':vsField(h)?'放牧地へ…':'厩舎へ…'}</div></div><div class="vs-side"></div>`;document.body.appendChild(el);
+  const f=document.createElement('iframe');f.id='vsif';f.tabIndex=-1;f.title=h.name;el.querySelector('.vs-vid').appendChild(f);VS={el,f,hid:h.id,ready:false,view:view||'visit',again:!!again,q:view==='work'?{cmd:'work'}:null};
   /* the page is painted first, then the 3D is made */
-  setTimeout(()=>{if(VS&&VS.f===f)f.srcdoc=visitDoc(h);},60);VS.to=setTimeout(()=>{if(VS&&VS.f===f&&!VS.ready)vsClose();},25000);}
+  setTimeout(()=>{if(VS&&VS.f===f)f.srcdoc=visitDoc(h);},60);VS.to=setTimeout(()=>{if(VS&&VS.f===f&&!VS.ready)vsFail();},45000);}
+/* the 3D did not come up, or the phone stopped it: made once more; if that fails too, the workout gives its times, the visit its plain page */
+/* the waiting sign stays until there is a picture to see: straight to the workout, that is its first moving frame */
+function vsShow(){if(!VS||VS.f.classList.contains('on'))return;VS.f.classList.add('on');const p=VS.el.querySelector('.vs-prep');if(p)setTimeout(()=>p.remove(),500);}
+function vsFail(){if(!VS)return;const h=HZ(VS.hid),{view,again,wdone}=VS;if(h&&!again&&!wdone){vsOpen(h,view,true);vsSide();return;}
+  if(h&&view==='work'){clearTimeout(VS.to);VS.dead=true;VS.wdone=1;VS.f.remove();const v=VS.el.querySelector('.vs-vid');v.innerHTML='<div class="vs-prep">映像が届かなかった</div>';vsSide();return;}
+  if(UI.touch)UI.touch.flat=1;vsClose();}
 function vsSide(){if(!VS)return;const h=HZ(VS.hid),s=VS.el.querySelector('.vs-side');if(!h||!s)return;const t=UI.touch||{log:[]},used=S.month.touched[h.id]||0;
   if(VS.view==='work'){vsWorkSide(h,s);return;}
   const acts=TOUCH.filter(a=>!(h.status==='当歳'&&a==='曳き運動')),NM={にんじん:'にんじん',りんご:'りんご',曳き運動:'いっしょに歩く'};
@@ -31,16 +37,16 @@ function vsSide(){if(!VS)return;const h=HZ(VS.hid),s=VS.el.querySelector('.vs-si
    <div class="vs-foot">${h.status==='現役'?`<button class="btn" data-act="workWatch" data-hid="${h.id}">追い切りを見る</button>`:''}<button class="btn pri" data-act="touchEnd">戻る</button></div>`;}
 function vsWork(h){const M0=S.month.wkw||(S.month.wkw={});return M0[h.id]||(M0[h.id]=workout(h,(S.month.orders[h.id]||{}).int||'普通'));}
 function vsWorkSide(h,s){const w=vsWork(h),tr=P(h.trainer),od=S.month.orders[h.id],can=od&&od.type==='train'&&h.mode!=='omakase';
-  if(!VS.wdone){s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　${wkName(h)}の追い切り</small></div><div class="vs-clock"><b class="num" id="vsclk">0.0</b><small>秒</small></div><p class="vs-lead">単走。ゴール前で、乗り手が軽く追う。</p><div class="vs-foot"><button class="btn" data-act="vsSkip">時計だけ見る</button></div>`;return;}
+  if(!VS.wdone){s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　${wkName(h)}の追い切り</small></div><div class="vs-clock"><b class="num" id="vsclk">0.0</b><small>秒</small></div><p class="vs-lead">${VS.ready?'単走。ゴール前で、乗り手が軽く追う。':'調教コースへ向かっている。着いたら、すぐに始まる。'}</p><div class="vs-foot"><button class="btn" data-act="vsSkip">時計だけ見る</button></div>`;return;}
   const c=+w.t4<52.5?'動きは文句なし。仕上がってきた':+w.t4<54.5?'まずまず。もう一段上がってくれれば':'まだ物足りない。次も強めにやる';
   s.innerHTML=`<div class="vs-nm"><h2>${esc(h.name)}</h2><small>${dstr(S.t)}　${wkName(h)}の追い切り</small></div><div class="vs-res"><span><small>4F</small><b class="num">${w.t4}</b></span><span><small>ラスト1F</small><b class="num">${w.t1}</b></span></div>
    <div class="vs-log"><p class="line">${esc(tr?tr.n:'調教師')}：「${c}」</p></div>
    ${can?`<div class="vs-ask">今月の調教は、どうしてもらう？</div><div class="vs-acts">${[['軽め','軽めで'],['普通','今のまま'],['強め','強めに']].map(([k,l])=>`<button class="btn${(od.int||'普通')===k?' on':''}" aria-pressed="${(od.int||'普通')===k}" data-act="vsInt" data-int="${k}">${l}</button>`).join('')}</div><div class="vs-left">強めは伸びるが、疲れやすい</div>`:''}
-   <div class="vs-foot"><button class="btn" data-act="vsAgain">もう一度見る</button><button class="btn pri" data-act="vsBack">馬のところへ戻る</button></div>`;}
+   <div class="vs-foot"><button class="btn" data-act="vsAgain">${VS.dead?'映像を見る':'もう一度見る'}</button><button class="btn pri" data-act="vsBack">馬のところへ戻る</button></div>`;}
 ACT.vsInt=d=>{const h=VS&&HZ(VS.hid),od=h&&S.month.orders[h.id];if(!od||od.type!=='train')return;od.int=d.int;h.lastInt=d.int;save();vsSide();};
 ACT.vsSkip=()=>{if(!VS)return;VS.wdone=1;vsSide();};
-ACT.vsAgain=()=>{if(!VS)return;VS.wdone=0;vsSide();vsPost({cmd:'work'});};
-ACT.vsBack=()=>{if(!VS)return;VS.view='visit';vsPost({cmd:'home'});vsSide();};
+ACT.vsAgain=()=>{if(!VS)return;if(VS.dead){const h=HZ(VS.hid);if(h){vsOpen(h,'work');vsSide();}return;}VS.wdone=0;vsSide();vsPost({cmd:'work'});};
+ACT.vsBack=()=>{if(!VS)return;if(VS.ready)vsShow();if(VS.dead){const h=HZ(VS.hid);if(h){vsOpen(h);vsSide();}return;}VS.view='visit';vsPost({cmd:'home'});vsSide();};
 let VSIN=false;
 drawTouch=(o=>function(){VSIN=true;let r;try{r=o.apply(this,arguments);}finally{VSIN=false;}
   try{const h=HZ(UI.touch&&UI.touch.hid);if(h&&typeof R3D_HTML==='string'&&!window.__noShot&&!UI.touch.flat){if(!VS||VS.hid!==h.id)vsOpen(h);vsSide();}}catch(e){console.error('visit3d',e);vsClose();}return r;})(drawTouch);
@@ -48,13 +54,14 @@ openModal=(o=>function(){if(!VSIN)vsClose();return o.apply(this,arguments);})(op
 closeModal=(o=>function(){vsClose();return o.apply(this,arguments);})(closeModal);
 ACT.touchDo=(o=>function(d){const h=UI.touch&&HZ(UI.touch.hid),n=h&&(S.month.touched[h.id]||0);let kind='ok';if(h){kind=h.likes===d.a?'like':h.dislikes===d.a?'dis':h.temper==='気難しい'&&h.bond<30?'wary':'ok';}
   const r=o.apply(this,arguments);if(h&&n<3)vsPost({cmd:'act',a:d.a,kind,bond:h.bond});return r;})(ACT.touchDo);
-ACT.workWatch=(o=>function(d){if(!VS||!VS.ready)return o.apply(this,arguments);VS.view='work';VS.wdone=0;vsSide();vsPost({cmd:'work'});})(ACT.workWatch);
+/* always in 3D: if it is still being made, the run starts as soon as it is ready (the old drawn page is gone) */
+ACT.workWatch=d=>{const h=HZ(d&&d.hid!=null?+d.hid:VS&&VS.hid);if(!h)return;if(!VS||VS.hid!==h.id){vsOpen(h,'work');vsSide();return;}VS.view='work';VS.wdone=0;vsSide();vsPost({cmd:'work'});};
 addEventListener('message',e=>{const d=e.data||{};if(!VS||e.source!==VS.f.contentWindow)return;const h=HZ(VS.hid);
-  if(d.type==='race3d-visitready'){VS.ready=true;clearTimeout(VS.to);VS.f.classList.add('on');const p=VS.el.querySelector('.vs-prep');if(p)setTimeout(()=>p.remove(),500);if(VS.q){const q=VS.q;VS.q=null;setTimeout(()=>vsPost(q),500);}}
-  else if(d.type==='race3d-worktick'&&VS.view==='work'&&!VS.wdone){const c=document.getElementById('vsclk');if(c&&h)c.textContent=(+vsWork(h).t4*Math.min(1,+d.k||0)).toFixed(1);}
+  if(d.type==='race3d-visitready'){VS.ready=true;clearTimeout(VS.to);if(!(VS.view==='work'&&VS.q))vsShow();if(VS.view==='work'&&!VS.wdone)vsSide();if(VS.q)setTimeout(()=>{if(VS&&VS.q){const q=VS.q;VS.q=null;vsPost(q);}},500);}
+  else if(d.type==='race3d-worktick'&&VS.view==='work'&&!VS.wdone){vsShow();const c=document.getElementById('vsclk');if(c&&h)c.textContent=(+vsWork(h).t4*Math.min(1,+d.k||0)).toFixed(1);}
   else if(d.type==='race3d-workdone'&&VS.view==='work'&&!VS.wdone){VS.wdone=1;vsSide();try{se('select');}catch(x){}}});
 (function(){const st=document.createElement('style');st.textContent=`
-#vs3d{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#17301f,#070d09 70%);color:#eef3ef;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);animation:wkIn .35s ease-out both}
+#vs3d{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#17301f,#070d09 70%);color:#eef3ef;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #vs3d .vs-vid{position:relative;flex:1 1 auto;min-height:200px;max-height:62vh;background:#0b120e;overflow:hidden}
 #vs3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s}#vs3d iframe.on{opacity:1}
 #vs3d .vs-prep{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:#9fb3a6;font-size:12px;letter-spacing:.2em}

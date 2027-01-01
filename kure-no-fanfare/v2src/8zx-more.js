@@ -1,19 +1,11 @@
 /* =========================================================
-   ・月替わりの絵: 返し馬で自分の馬を映したときの一枚（3D）を、その月の絵にする（なければ季節の絵）
    ・出走登録: 重賞では、知り合っていない騎手でも、空いていれば調教師が声をかけられる
    ・季節だけ来日する騎手の初対面は、来日している月に
    ・調教師に任せた馬: 数を使う方針の調教師は、元気な馬に、条件戦でたまに中2週を使う
    ・新しい騎手たちとも、信頼が深まると一つずつ出来事がある
    ========================================================= */
-/* ---------- 月替わりの絵 ---------- */
-addEventListener('message',e=>{const d=e.data||{};if(d.type!=='race3d-scene'||typeof d.img!=='string'||d.img.length<8000)return;const RC=(typeof R3D!=='undefined'&&R3D&&R3D.RC)||UI.shotRC||UI.race;if(!RC)return;
-  const f=(RC.field||[]).find(x=>x.mine&&x.no===d.no);const h=f&&f.h;if(!h)return;picShrink(d.img,560,.76).then(u=>{if(u){h.scenePic=u;h.sceneT=S.t;try{save();}catch(x){}}});});
-const latestScene=()=>S.horses.filter(h=>h.owner==='me'&&h.scenePic).sort((a,b)=>(b.sceneT||0)-(a.sceneT||0))[0]||null;
-drawSeason=(o=>function(cv,m){const r=o.apply(this,arguments);try{const h=latestScene();if(h)picLoad(h.scenePic).then(im=>{if(!im||!cv.isConnected)return;const c=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=cv.width/dpr,H=cv.height/dpr;c.save();c.setTransform(dpr,0,0,dpr,0,0);
-  picCover(c,im,0,0,W,H,.5);const tint=m<=2||m===12?'rgba(200,215,235,.26)':m<=5?'rgba(255,220,230,.16)':m<=8?'rgba(255,240,190,.14)':'rgba(240,180,110,.2)';c.fillStyle=tint;c.fillRect(0,0,W,H);
-  if(m<=2||m===12){c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<46;i++){c.beginPath();c.arc(hash('s'+i)*W,hash('t'+i)*H,1+hash('u'+i)*1.6,0,7);c.fill();}}
-  if(m>=3&&m<=4){c.fillStyle='rgba(255,200,215,.85)';for(let i=0;i<34;i++){c.beginPath();c.ellipse(hash('p'+i)*W,hash('q'+i)*H,2.2,1.4,hash('r'+i)*3,0,7);c.fill();}}
-  const g=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.32)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();});}catch(e){}return r;})(drawSeason);
+/* ---------- 月替わりの絵: いつもその月の季節の絵（以前は返し馬の3D写真を使っていて、何か月も前の写真が残った）。保存データに残っている写真も消す ---------- */
+beginMonth=(o=>function(){try{S.horses.forEach(h=>{delete h.scenePic;delete h.sceneT;});}catch(e){}return o.apply(this,arguments);})(beginMonth);
 /* ---------- 出走登録で、空いている騎手 ---------- */
 drawReg=(o=>function(){const r=o.apply(this,arguments);try{const rg=UI.reg,h=rg&&HZ(rg.hid),race=h&&racesFor(h).find(x=>x.key===rg.key);const jl=document.querySelector('#sheet .jlist');
   if(h&&race&&jl){const known=new Set(jockeysAvail());const L=Object.keys(S.jockeys).filter(j=>!known.has(j)&&JK(j)&&!(JK(j).ban>S.t)&&!JK(j).retired&&!(typeof jockeyAway==='function'&&jockeyAway(j))&&!(j==='washio'&&S.part===2)&&!(j==='hinata'&&S.br&&S.br.hinataLeft)&&!jBookedElsewhere(j,h,race)).sort((a,b)=>JK(b).sk-JK(a).sk).slice(0,5);
