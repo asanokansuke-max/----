@@ -45,6 +45,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!MLOCK){if(UI
 function arimaCountdown(){const n=(12-M(S.t))%12;return n===0?'今月、有馬記念':`有馬記念まで あと${n}か月`;}
 const ICON={
   stable:'<path d="M3 11 12 4l9 7v9H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2"/>',
+  barn:'<path d="M6 20C3.500 15 3 5 12 4c9 1 8.500 11 6 16h-3.500C17 14 16.500 8 12 7.500 7.500 8 7 14 9.500 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   farm:'<path d="M3 20c3-6 6-9 9-9s6 3 9 9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
   people:'<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
   more:'<circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/>',
@@ -63,22 +64,24 @@ function actBar(){
   return `<button class="actbar ${cls}" data-act="advance">
     <span class="ab-cal"><small>${Y(S.t)}</small><b>${m}<i>月</i></b></span>
     <span class="ab-txt"><b>${main}</b><small>${esc(sub)}</small>
-      <span class="ab-meta"><span class="ab-prog" aria-hidden="true"><i style="width:${prog}%"></i></span><em>${toArima?`有馬まで ${toArima}か月`:'今月 有馬記念'}</em></span></span>
+      <span class="ab-meta"><span class="ab-run" aria-hidden="true">${silk(S.silks,17).replace('class="silk"',`class="silk" style="left:${prog}%"`)}</span><em>${toArima?`有馬まで ${toArima}か月`:'今月 有馬記念'}</em></span></span>
     <span class="ab-go" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </button>`;
 }
+/* the owner's standing by name, and how far to the next one */
+const FAMES=[[0,'新人馬主'],[10,'駆け出し'],[25,'中堅馬主'],[45,'名物馬主'],[65,'一流馬主'],[85,'名門']];
+function fameRank(f){f=f||0;let i=FAMES.length-1;while(i>0&&f<FAMES[i][0])i--;const a=FAMES[i][0],b=FAMES[i+1]?FAMES[i+1][0]:100;return [FAMES[i][1],Math.round(Math.max(0,Math.min(1,(f-a)/(b-a)))*100)];}
 function render(){
   if(!S){renderStart();return;}
   const nIn=S.inbox.length;
   const navTab=['stable','farm','people'].includes(UI.tab)?UI.tab:'more';
   const sub=['blood','sched','book','sale'].includes(UI.tab)?`<div class="subtabs">${[...(S.sale?[['sale','セリ']]:[]),...MORE_TABS].map(([k,l])=>`<button class="stab" data-act="tab" data-tab="${k}" aria-current="${UI.tab===k}">${l}</button>`).join('')}</div>`:'';
   $('#app').innerHTML=`<header class="top"><div class="top-in">
-    <div class="hd1">${silk(S.silks,30)}<div class="hd-t"><b class="num">${dstr(S.t)}</b><small>${S.part===1?'第一部 父の代':'第二部 子の代'}・${yearNo()}年目</small></div><span class="sp"></span><div class="hd-money"><small>資金</small><b class="num">${yen(S.money)}</b></div></div>
-    <div class="hd2"><span class="countdown">${arimaCountdown()}</span><span class="hd-fame">馬主の格 ${Math.round(S.fame)}</span><span class="sp"></span><span id="hdslot"></span><button class="iconbtn" data-act="settings" aria-label="設定">${ico('gear')}</button></div></div></header>
+    <div class="hd1"><span class="hd-cr">${silk(S.silks,28)}</span><div class="hd-t"><b>${esc(ownerName())}</b><span class="hd-lv" aria-label="馬主の格 ${Math.round(S.fame)}">${fameRank(S.fame)[0]} ${Math.round(S.fame)}<u><i style="width:${fameRank(S.fame)[1]}%"></i></u></span><small>${S.part===1?'第一部 父の代':'第二部 子の代'}・${yearNo()}年目</small></div><div class="hd-money"><small aria-label="資金">¥</small><b class="num">${yen(S.money)}</b></div><span id="hdslot"></span><button class="iconbtn" data-act="settings" aria-label="設定">${ico('gear')}</button></div></div></header>
     <main>${sub}${({stable:vStable,farm:vFarm,people:vPeople,blood:vBlood,sched:vSched,book:vBook,sale:vSale}[UI.tab]||vStable)()}</main>
     <div class="dock">${actBar()}
     <nav class="bnav4" aria-label="画面">
-      ${[['stable','厩舎'],['farm','牧場'],['people','人脈'],['more','その他']].map(([k,l])=>`<button class="bn-i" data-act="tab" data-tab="${k==='more'?(S.sale?'sale':'book'):k}" aria-current="${navTab===k}">${ico(k)}<span>${l}</span>${k==='stable'&&nIn?`<i class="dotb">${nIn}</i>`:''}${k==='more'&&S.sale?'<i class="dotb">!</i>':''}</button>`).join('')}
+      ${[['stable','ホーム'],['barn','厩舎'],['farm','牧場'],['people','人脈'],['more','その他']].map(([k,l])=>`<button class="bn-i" data-act="tab" data-tab="${k==='more'?(S.sale?'sale':'book'):k}" aria-current="${(navTab==='stable'&&UI.hv==='barn'?'barn':navTab)===k}">${ico(k)}<span>${l}</span>${k==='stable'&&nIn?`<i class="dotb">${nIn}</i>`:''}${k==='more'&&S.sale?'<i class="dotb">!</i>':''}</button>`).join('')}
     </nav></div>`;
 }
 function openSettings(){openModal(`<h2>設定</h2><div class="field"><label>サウンド</label><div id="audslot"></div></div>
