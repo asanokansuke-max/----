@@ -897,7 +897,7 @@ function legBones(sets,Q){const n=sets[0].length/3,dn=(a,b)=>Math.atan2(b[0]-a[0
       const on=f?SS(7,1.5,low):0,ld=f&&f<=NG?LEGW[f-1][l]*on:walk?.3*on:0;if(ph>0)ph*=1-.6*on;ph=Math.min(ph,.55);if(f>NG&&low<1.5){ph*=.25;low=-.4;}
       let So=[R0[0],R0[1]];if(f&&f<=NG){So[0]+=HOOFZ[l][f-1];low-=(low+1)*on*.7;}
       if(f>NX){/* a jump: the bones laid end to end from the elbow (stifle) down */const [fa,ca,pa,ph]=JUMPS[f-NX-1][1][l],K=at(E,fa,0,-Lf),F=at(K,ca,0,-Lc),C=at(F,pa,0,-Lp);return {So:at(C,ph,3.2,-5.2),ph,C,pa,F,ca,K,fa,u:fa,E,hx:sd*(fore?7.5:9),Ex:E[2],on:0,low:30};}
-      if(hs)E[1]+=still?1.4:2*on;if(still)So[0]=fore?E[0]+11:So[0]+3;/* the forefoot swings on more evenly at the walk */if(fore&&walk){const q=(f-NG-1+(l>2?5:0))%10;if(q===6)So[0]+=4;if(q===7){So[0]-=9;low-=1.5;}}
+      if(hs){E[1]+=still?4:2*on;E[0]+=still?6:2;}if(still)So[0]=fore?E[0]+11:So[0]+8;/* the forefoot swings on more evenly at the walk */if(fore&&walk){const q=(f-NG-1+(l>2?5:0))%10;if(q===6)So[0]+=4;if(q===7){So[0]-=9;low-=1.5;}}
       const can=dn(ring(A,4),ring(A,2)),fl=cl(-.45,.45,wr(dn(ring(A,2),ring(A,1))-dn(ring(A,1),ring(A,0))-d0))*.8;
       let C,F,pa;const set=()=>{C=at(So,ph,-3.2,5.2);pa=cl(can-.95,can+1.3,ph+B.a+fl+.33*ld);F=at(C,pa,0,Lp);};
       const lift=()=>{const m=Math.min(at(So,ph,6,0)[1],at(So,ph,-5,0)[1]);So[1]+=low-m;};lift();set();
@@ -916,13 +916,14 @@ function legBones(sets,Q){const n=sets[0].length/3,dn=(a,b)=>Math.atan2(b[0]-a[0
       if(t<1.49){/* the hoof: a flat sole, straight walls sloping back, low at the heel */
         const r=t<0?1-Math.pow(-t,3.3):1,l0=Math.hypot(X,Z)||1,c=Z/l0,e=X/l0,q=t<=0?0:t<.5?t*.4:Math.min(1,.2+(t-.5)*1.6),oz=r*(c>0?c*5.6:c*5),ox=r*5.6*e*(c<0?1-.1*c*c:1),cz=-3.2+3.9*c,cx=4.3*e;
         p=at(b.So,b.ph,oz+(cz-oz)*q,(5.2+1.9*c)*q);x=ox+(cx-ox)*q;x*=HA;}
-      if(t>1){const i=Math.min(B.r.length-2,Math.floor((t-1)*2)),h=B.r[i]+(B.r[i+1]-B.r[i])*((t-1)*2-i);legPoint(B.s,h,s);const c=Math.sign(Z)*Math.pow(Math.abs(Z),2/s[3]),e=Math.sign(X)*Math.pow(Math.abs(X),2/s[3]),an=Math.atan2(Math.abs(X),-Z),gr=1-s[4]*Math.exp(-(((an-.95)/.34)**2)),z0=c*(Z>0?s[1]:s[2])*gr,x0=e*s[0]*gr*(e*sd>0?1+(fore?.3*Math.exp(-(((h-73)/9)**2)):.22*Math.exp(-(((h-76)/10)**2))):1-(fore?.12*Math.exp(-(((h-76)/10)**2)):0));let o,a,y;
+      if(t>1){const i=Math.min(B.r.length-2,Math.floor((t-1)*2)),h=B.r[i]+(B.r[i+1]-B.r[i])*((t-1)*2-i);legPoint(B.s,h,s);const c=Math.sign(Z)*Math.pow(Math.abs(Z),2/s[3]),e=Math.sign(X)*Math.pow(Math.abs(X),2/s[3]),an=Math.atan2(Math.abs(X),-Z),gr=1-s[4]*Math.exp(-(((an-.95)/.34)**2)),z0=c*(Z>0?s[1]:s[2]*(!fore&&f>NG&&f<=NX?1+.8*SS(54,80,h):1))*gr,x0=e*s[0]*gr*(e*sd>0?1+(fore?.3*Math.exp(-(((h-73)/9)**2)):.22*Math.exp(-(((h-76)/10)**2))):1-(fore?.12*Math.exp(-(((h-76)/10)**2)):0));let o,a,y;
         /* the point of the hock belongs to the cannon: behind, the turn comes later */
         if(h<Lp-6.5){o=b.C;y=h;a=hA+(b.pa-hA)*SS(0,6,y);}else if(h<Lp+Lc*.5){o=b.F;y=h-Lp;a=b.pa+(b.ca-b.pa)*SS(-6,6,y);}
         else{o=b.K;y=h-kk;const k=fore?0:8*SS(.2,-.8,Z);a=b.ca+(b.fa-b.ca)*SS(-8+k,8+k,y);}
         const P=at(o,a,z0,y),w=t<1.49?SS(1,1.5,t):1;if(p){p[0]+=(P[0]-p[0])*w;p[1]+=(P[1]-p[1])*w;x+=(x0-x)*w;}else{p=P;x=x0;}
         x+=b.hx+(b.Ex-b.hx)*Math.pow(Math.min(1,(h+5)/(kk+Lf+5)),1.25);m=1-SS(top-1.35,top,t);}else x+=b.hx+(b.Ex-b.hx)*Math.pow(5/(kk+Lf+5),1.25);
       A[v*3]+=(x-A[v*3])*m;A[v*3+1]+=(p[1]-A[v*3+1])*m;A[v*3+2]+=(p[0]-A[v*3+2])*m;}});});}
+const QT={cy:3.4,cz:4,h:5.5,l:8.5};
 function buildHorse(sets,ix,Q){const R=sets[0].slice(),n=R.length/3,W=new Float32Array(n),D=new Float32Array(n),nor=A=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.setIndex(ix);g.computeVertexNormals();return g.attributes.normal.array;};
   for(let v=0;v<n;v++){const y=R[v*3+1],z=R[v*3+2];for(const [a,b,p,q,k,d] of BULK){const u=(z-a)/p,w=(y-b)/q,e=u*u+w*w;if(e<9){const h=k*Math.exp(-e);if(d)D[v]+=h;else W[v]+=h;}}
     /* nostrils flared by the work */W[v]+=.5*Math.exp(-(((z-122.5)/3)**2+((y-130)/3.4)**2));}
@@ -958,6 +959,9 @@ function buildHorse(sets,ix,Q){const R=sets[0].slice(),n=R.length/3,W=new Float3
   {const loin=at(-44,140),dock=at(-94,134),RR=R.slice();sets.forEach((A,f)=>{const g=f<=NG?0.45:.4,lz=A[loin*3+2],ly=A[loin*3+1],h=Math.max(0,Math.atan2(ly-A[dock*3+1],lz-A[dock*3+2])-.2)*g;
     if(f&&h)for(let v=0;v<n;v++){const y=RR[v*3+1],z=RR[v*3+2],w=SS(-44,-86,z)*SS(92,122,y);if(!w)continue;const a=h*w,c=Math.cos(a),q=Math.sin(a),Y=A[v*3+1]-ly,Z=A[v*3+2]-lz;A[v*3+1]=ly+Y*c-Z*q;A[v*3+2]=lz+Z*c+Y*q;}
     const dz=A[dock*3+2],dy=A[dock*3+1];for(let v=0;v<n;v++){const w=tailW(RR[v*3+1],RR[v*3+2]);if(w){const k=1-(1-TAILK)*w;A[v*3+1]=dy+(A[v*3+1]-dy)*k;A[v*3+2]=dz+(A[v*3+2]-dz)*k;}}});}
+  /* off the gallop the quarters are long and full: the croup carried out to the dock, the hams let down into the gaskin instead of cut in above it */
+  {const RR=R.slice();sets.forEach((A,f)=>{if(f<=NG)return;for(let v=0;v<n;v++){const y=RR[v*3+1],z=RR[v*3+2];if(z>-40||y<62)continue;const c=SS(-46,-92,z)*SS(104,128,y),h=SS(-58,-84,z)*SS(66,84,y)*SS(128,112,y)*(1-tailW(y,z)),l=SS(-52,-74,z)*SS(-118,-98,z)*SS(66,80,y)*SS(108,92,y);
+    A[v*3+1]+=QT.cy*c;A[v*3+2]-=QT.cz*c+QT.h*h+QT.l*l;}});}
   /* the front: widths, a chest rounded to the sides with two breast muscles, the groove between, the points of the shoulders and the hollow under the neck */
   const FR=[],X0=new Float32Array(n).fill(1);sets.wide=X0;{const S=sets[NX];for(let v=0;v<n;v++){const x=S[v*3],y=S[v*3+1],z=S[v*3+2],ry=R[v*3+1],rz=R[v*3+2],nw=SS(62,80,rz)*SS(112,128,ry);if(rz<-94&&ry>112)continue;
       const k=nw*neckAt(ry,rz)+(nw<1?(1-nw)*widthAt(y,z):0),K=k*crestAt(ry,rz),e=Math.abs(x)*K,q=Q[v*4]>=0?Q[v*4+1]:9;X0[v]=q<6?1+(K-1)*SS(3.5,6,q):K;
@@ -1555,22 +1559,22 @@ const seatOf=r=>{const h=q=>hash(r.name+q),c=q=>h(q)-.5;return {su:c('irn')*.05,
 function seatPose(r,ph,sp,dv,dt,now){const J=r.J,U=r.UP,R=J.rotation,S=r.st||(r.st=seatOf(r)),PV=RS.HIP,Jy=J.position.y+.1,G=r.g,ym=r.ym||0;
   if(r.ymA==null)r.ymA=sp>.5?.054:ym;r.ymA+=(ym-r.ymA)*Math.min(1,dt*1.3);const dY=(ym-r.ymA)*.92*G.scale.y;
   /* waiting to be loaded he sits up on the saddle; in the stall he crouches ready */
-  {const w=!started&&!INGATE&&sp<.1&&R.x>-.01&&!(LOAD&&LOAD.inT!=null&&LOAD.t>LOAD.inT+.8)?1:0;r.upr=r.upr==null||!dt?w:r.upr+(w-r.upr)*Math.min(1,dt*2);}
+  {const w=!started&&!INGATE&&sp<.1&&R.x>-.01&&!(LOAD&&LOAD.end!=null&&LOAD.t>LOAD.end-1.9)?1:0;r.upr=r.upr==null||!dt?w:r.upr+(w-r.upr)*Math.min(1,dt*2);}
   /* the bend: how hard he is turning, leant into by horse and man alike */
   {const y=G.rotation.y;if(dt>0){let w=r.yw0==null?0:y-r.yw0;w=Math.atan2(Math.sin(w),Math.cos(w))/dt;if(Math.abs(w)>1.2)w=0;r.lnA=(r.lnA||0)+(Math.max(-.16,Math.min(.16,w*sp*.75))-(r.lnA||0))*Math.min(1,dt*1.8);r.yw0=y;}}
   /* the stride's number, for what takes two strides */
   if(r.phL!=null&&ph<r.phL-3)r.sn=(r.sn||0)+1;r.phL=ph;r.ph2=ph+((r.sn||0)&1)*6.2832;
-  const rx=R.x-.44*r.upr,q=Math.min(1,Math.max(0,-rx/.45)),gu=r.gs?r.gs.up:0,run=sm(.2,.7,sp),hov=Math.max(1-q*(1-sm(.3,.62,sp)),gu),low=started&&!r.won&&r.d<D?sm(950,600,D-r.d)*run*(1-q):0,ln=r.lnA||0,
+  const rx=R.x-.5*r.upr,q=Math.min(1,Math.max(0,-rx/.45)),gu=r.gs?r.gs.up:0,run=sm(.2,.7,sp),hov=Math.max(1-q*(1-sm(.3,.62,sp)),gu),low=started&&!r.won&&r.d<D?sm(950,600,D-r.d)*run*(1-q):0,ln=r.lnA||0,
     e=Math.cos(ph+1.3-S.lag)*sp,roll=Math.sin(r.ph2*.5+S.f),slow=Math.sin(now*.9+S.f)*.6+Math.sin(now*1.63+S.f*2)*.4;
   /* the stick: wound up to the side, then the whole body goes with the stroke */
   {const w=r.whipArm.visible?Math.max(0,Math.min(1,(r.whipArm.rotation.x+.9)/1.7)):0,on=r.whipArm.visible?1:0,k=dt?Math.min(1,dt*17):1;r.wb=(r.wb||0)+(on-(r.wb||0))*k;r.wy=(r.wy||0)+(on*(r.wi===0?-1:1)*(-.2+.42*w)-(r.wy||0))*k;}
   const wb=r.wb,o0=hov*(-.034+.052*run+S.hh*run+.045*q*run+.05*gu-.02*low-.016*dv)+(1-hov)*-.072-hov*S.c*dY+hov*sp*(.005*Math.sin(ph-1.3-S.lag)-.012*dv*S.a*Math.cos(ph+.5-S.lag))-.014*wb,
     fl=o0+.08+Jy+.02*q,oy=o0+(Math.sqrt(fl*fl+.0008)-fl)*.5,oz=hov*(e*(.012+.018*dv)*S.a-.012*dv-.012*q)-(1-hov)*.015,ox=hov*run*.013*slow+ln*.06;
   r.hipO=oy;const bt=started&&!r.won&&SIMT<2.6?SIMT-.1*hash(r.name+'bk'):9,b0=bt<9?Math.exp(-(((bt-.3)/.17)**2)):0,b1=bt<9?Math.exp(-(((bt-.95)/.34)**2)):0;r.brk=b0;
-  const tx=(r.bkw||0)*(.5+.05*Math.sin(now*3.1))-.26*b0+.13*b1+rx+hov*(1-q)*(S.cp*run+.05*low+.035*dv)+hov*e*(.02+.05*dv)*S.a+.04*wb+(1-hov)*(1-sp)*(.014*Math.sin((r.wph||0)*12.566)-.2),ty=R.y+(r.glv||0)*.2+r.wy+roll*(.012+.02*low+.015*dv)*sp,tz=R.z-ln*.9+roll*(.01+.028*low+.012*dv)*sp+slow*.012*run+.05*wb+(1-hov)*(1-sp)*.016*Math.sin((r.wph||0)*6.283);
+  const tx=(r.bkw||0)*(.2+.04*Math.sin(now*3.1))-.26*b0+.13*b1+rx+hov*(1-q)*(S.cp*run+.05*low+.035*dv)+hov*e*(.02+.05*dv)*S.a+.04*wb+(1-hov)*(1-sp)*(.014*Math.sin((r.wph||0)*12.566)-.2),ty=R.y+(r.glv||0)*.2+r.wy+roll*(.012+.02*low+.015*dv)*sp,tz=R.z-ln*.9+roll*(.01+.028*low+.012*dv)*sp+slow*.012*run+.05*wb+(1-hov)*(1-sp)*.016*Math.sin((r.wph||0)*6.283);
   r.tx=tx;U.rotation.set(tx,ty,tz);U.position.set(PV[0]+ox,PV[1]+oy,PV[2]+oz);
   const pit=r.TACK.rotation.x,iq=r.IR.quaternion.setFromEuler(_se.set(pit,0,0));/* the irons turn with the saddle */
-  _s0.set(0,1.217,-.098);r.IR.position.copy(_s0).sub(_s1.copy(_s0).applyQuaternion(iq));r.IR.position.x-=J.position.x;r.IR.position.y+=S.su-Jy;r.IR.position.z+=S.sz-J.position.z;
+  _s0.set(0,1.217,-.098);r.IR.position.copy(_s0).sub(_s1.copy(_s0).applyQuaternion(iq));r.IR.position.x-=J.position.x;r.IR.position.y+=S.su-Jy-.1*(r.sit=q*(1-sm(.1,.5,sp))*(1-gu));r.IR.position.z+=S.sz-J.position.z;
   const pq=r.PB.quaternion.setFromEuler(_se.set(rx*.55+hov*((tx-rx)*.35-e*(.045+.045*dv)*S.a),ty*.4,tz*.45-roll*.018*sp)),
     fa=Math.max(-.24,Math.min(.24,(oy-.03)*1.15+.07*dv*hov*Math.cos(ph-.7)));
   /* he cannot be higher than his legs are long */
